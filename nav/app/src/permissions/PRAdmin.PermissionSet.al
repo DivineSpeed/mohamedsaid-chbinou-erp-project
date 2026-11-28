@@ -12,5 +12,6 @@ permissionset 50104 "PR-ADMIN"
         tabledata "Purchase Request Line" = RIMD,
         tabledata "PR Approval Entry" = RI,
         page "PR Setup" = X,
-        page "PR User Setup" = X;
+        page "PR User Setup" = X,
+        report "Purchase Requests by Dept." = X;
 }

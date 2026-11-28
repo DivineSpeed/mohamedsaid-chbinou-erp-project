@@ -27,5 +27,6 @@ permissionset 50100 "PR-BASIC"
         page "PR API Purchase Requests" = X,
         page "PR API Purchase Request Lines" = X,
         page "PR API User Setups" = X,
-        page "PR API Approval Entries" = X;
+        page "PR API Approval Entries" = X,
+        report "Purchase Request" = X;
 }

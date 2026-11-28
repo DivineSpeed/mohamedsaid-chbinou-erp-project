@@ -59,6 +59,38 @@ page 50102 "Purchase Request List"
         }
     }
 
+    actions
+    {
+        area(Reporting)
+        {
+            action(PrintRequests)
+            {
+                ApplicationArea = All;
+                Caption = 'Print Requests';
+                Image = Print;
+                RunObject = report "Purchase Request";
+                ToolTip = 'Print the selected purchase requests.';
+            }
+            action(ByDepartment)
+            {
+                ApplicationArea = All;
+                Caption = 'Purchase Requests by Department';
+                Image = Report;
+                RunObject = report "Purchase Requests by Dept.";
+                ToolTip = 'View purchase requests grouped by department and status, with amounts.';
+            }
+        }
+        area(Promoted)
+        {
+            group(Category_Report)
+            {
+                Caption = 'Reports';
+                actionref(PrintRequests_Promoted; PrintRequests) { }
+                actionref(ByDepartment_Promoted; ByDepartment) { }
+            }
+        }
+    }
+
     var
         StatusStyle: Text;
 

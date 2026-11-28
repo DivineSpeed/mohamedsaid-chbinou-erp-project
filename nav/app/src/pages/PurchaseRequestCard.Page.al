@@ -202,6 +202,24 @@ page 50103 "Purchase Request Card"
                 end;
             }
         }
+        area(Reporting)
+        {
+            action(PrintRequest)
+            {
+                ApplicationArea = All;
+                Caption = 'Print';
+                Image = Print;
+                ToolTip = 'Print the purchase request with its lines and approval history.';
+
+                trigger OnAction()
+                var
+                    PurchaseRequest: Record "Purchase Request Header";
+                begin
+                    PurchaseRequest.SetRange("No.", Rec."No.");
+                    Report.RunModal(Report::"Purchase Request", true, false, PurchaseRequest);
+                end;
+            }
+        }
         area(Navigation)
         {
             action(PurchaseOrder)
@@ -240,6 +258,11 @@ page 50103 "Purchase Request Card"
                 actionref(Reject_Promoted; Reject) { }
                 actionref(Reopen_Promoted; Reopen) { }
                 actionref(CreatePurchaseOrder_Promoted; CreatePurchaseOrder) { }
+            }
+            group(Category_Report)
+            {
+                Caption = 'Print';
+                actionref(PrintRequest_Promoted; PrintRequest) { }
             }
             group(Category_Navigate)
             {
