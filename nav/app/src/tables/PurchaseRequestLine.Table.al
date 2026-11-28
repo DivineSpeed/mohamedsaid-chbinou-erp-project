@@ -73,6 +73,20 @@ table 50103 "Purchase Request Line"
             AutoFormatType = 1;
             Editable = false;
         }
+        field(20; "Request Requester Email"; Text[80])
+        {
+            Caption = 'Request Requester Email';
+            Editable = false;
+            FieldClass = FlowField;
+            CalcFormula = lookup("Purchase Request Header"."Requester Email" where("No." = field("Document No.")));
+        }
+        field(21; "Request Department Code"; Code[20])
+        {
+            Caption = 'Request Department Code';
+            Editable = false;
+            FieldClass = FlowField;
+            CalcFormula = lookup("Purchase Request Header"."Department Code" where("No." = field("Document No.")));
+        }
     }
 
     keys
