@@ -1,0 +1,29 @@
+{
+  "id": "1b50645f-dbc9-4d59-b1ce-a55a4b6a4545",
+  "name": "Purchase Request Management",
+  "publisher": "ERP-IGL5",
+  "version": "1.0.0.0",
+  "brief": "Purchase request management with an approval workflow.",
+  "description": "Purchase requests (requester, approver, buyer) converted into Business Central purchase orders. Exposed through APIs to Power Apps and Power Automate.",
+  "privacyStatement": "",
+  "EULA": "",
+  "help": "",
+  "url": "",
+  "logo": "",
+  "dependencies": [],
+  "screenshots": [],
+  "platform": "1.0.0.0",
+  "application": "27.0.0.0",
+  "idRanges": [
+    {
+      "from": 50100,
+      "to": 50149
+    }
+  ],
+  "resourceExposurePolicy": {
+    "allowDebugging": true,
+    "allowDownloadingSource": true,
+    "includeSourceInSymbolFile": true
+  },
+  "runtime": "16.0"
+}
