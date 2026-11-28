@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 390" width="1000" height="390" role="img" aria-label="UML state machine of a purchase request: Draft, Submitted, Pending Finance, Approved, Rejected, Ordered and Closed, with the transitions submit, approve, reject, reopen, create purchase order and receipt posted" font-family="'IBM Plex Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#1c2330">
+  <defs>
+    <marker id="f4-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#39424f"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="390" fill="#ffffff"/>
+
+  <!-- Transitions -->
+  <g stroke="#39424f" stroke-width="1.4" fill="none">
+    <line x1="58" y1="118" x2="105" y2="118" marker-end="url(#f4-arrow)"/>
+    <line x1="245" y1="118" x2="335" y2="118" marker-end="url(#f4-arrow)"/>
+    <line x1="475" y1="118" x2="565" y2="118" marker-end="url(#f4-arrow)"/>
+    <line x1="705" y1="118" x2="795" y2="118" marker-end="url(#f4-arrow)"/>
+    <polyline points="405,90 405,52 865,52 865,90" marker-end="url(#f4-arrow)"/>
+    <line x1="405" y1="146" x2="405" y2="240" marker-end="url(#f4-arrow)"/>
+    <line x1="590" y1="146" x2="475" y2="250" marker-end="url(#f4-arrow)"/>
+    <polyline points="335,268 210,268 210,146" marker-end="url(#f4-arrow)"/>
+    <line x1="140" y1="146" x2="140" y2="320" marker-end="url(#f4-arrow)"/>
+    <line x1="865" y1="146" x2="865" y2="240" marker-end="url(#f4-arrow)"/>
+    <line x1="795" y1="268" x2="705" y2="268" marker-end="url(#f4-arrow)"/>
+    <line x1="635" y1="296" x2="635" y2="338" marker-end="url(#f4-arrow)"/>
+  </g>
+
+  <!-- Transition labels: event [guard] -->
+  <g font-size="11">
+    <text x="81" y="110" text-anchor="middle">create</text>
+    <text x="290" y="110" text-anchor="middle">submit</text>
+    <text x="290" y="135" text-anchor="middle" font-size="10.5" fill="#5d6675">[≥ 1 line, justified]</text>
+    <text x="520" y="110" text-anchor="middle">approve L1</text>
+    <text x="520" y="135" text-anchor="middle" font-size="10.5" fill="#5d6675">[&gt; 5,000 €]</text>
+    <text x="750" y="110" text-anchor="middle">approve L2</text>
+    <text x="635" y="44" text-anchor="middle">approve L1 <tspan font-size="10.5" fill="#5d6675">[≤ 5,000 €]</tspan></text>
+    <text x="413" y="198">reject L1</text>
+    <text x="545" y="206">reject L2</text>
+    <text x="272" y="261" text-anchor="middle">reopen</text>
+    <text x="148" y="240">delete</text>
+    <text x="873" y="190">create PO</text>
+    <text x="873" y="205" font-size="10.5" fill="#5d6675">[vendor chosen]</text>
+    <text x="750" y="260" text-anchor="middle">receipt posted</text>
+  </g>
+
+  <!-- Initial and final pseudo-states -->
+  <circle cx="50" cy="118" r="8" fill="#1c2330"/>
+  <circle cx="140" cy="334" r="12" fill="#ffffff" stroke="#1c2330" stroke-width="1.5"/>
+  <circle cx="140" cy="334" r="7" fill="#1c2330"/>
+  <circle cx="635" cy="352" r="12" fill="#ffffff" stroke="#1c2330" stroke-width="1.5"/>
+  <circle cx="635" cy="352" r="7" fill="#1c2330"/>
+
+  <!-- States -->
+  <g fill="#ffffff" stroke="#1c2330" stroke-width="1.4">
+    <rect x="105" y="90" width="140" height="56" rx="12"/>
+    <rect x="335" y="90" width="140" height="56" rx="12"/>
+    <rect x="565" y="90" width="140" height="56" rx="12"/>
+    <rect x="335" y="240" width="140" height="56" rx="12"/>
+    <rect x="795" y="240" width="140" height="56" rx="12"/>
+    <rect x="565" y="240" width="140" height="56" rx="12"/>
+  </g>
+  <rect x="795" y="90" width="140" height="56" rx="12" fill="#e3f1f2" stroke="#0e6b75" stroke-width="1.6"/>
+  <g stroke="#8a93a1" stroke-width="0.9">
+    <line x1="105" y1="120" x2="245" y2="120"/><line x1="335" y1="120" x2="475" y2="120"/>
+    <line x1="565" y1="120" x2="705" y2="120"/><line x1="795" y1="120" x2="935" y2="120"/>
+    <line x1="335" y1="270" x2="475" y2="270"/><line x1="795" y1="270" x2="935" y2="270"/>
+    <line x1="565" y1="270" x2="705" y2="270"/>
+  </g>
+  <g text-anchor="middle" font-weight="600">
+    <text x="175" y="111">Draft</text>
+    <text x="405" y="111">Submitted</text>
+    <text x="635" y="111">Pending Finance</text>
+    <text x="865" y="111" fill="#0b4f57">Approved</text>
+    <text x="405" y="261">Rejected</text>
+    <text x="865" y="261">Ordered</text>
+    <text x="635" y="261">Closed</text>
+  </g>
+  <g text-anchor="middle" font-family="'IBM Plex Mono', Consolas, monospace" font-size="10" fill="#5d6675">
+    <text x="175" y="137">do / edit lines</text>
+    <text x="405" y="137">entry / approval L1</text>
+    <text x="635" y="137">entry / approval L2</text>
+    <text x="865" y="137">entry / notify buyers</text>
+    <text x="405" y="287">entry / mail requester</text>
+    <text x="865" y="287">entry / PO created</text>
+    <text x="635" y="287">entry / mail requester</text>
+  </g>
+</svg>
