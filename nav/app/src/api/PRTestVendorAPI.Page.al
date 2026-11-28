@@ -1,7 +1,8 @@
 // Phase 0 smoke test: a custom API page, used to check that Power Apps / Power Automate
 // can read our own endpoints through the Business Central connector.
 // Endpoint: /api/erpigl5/purchaseRequest/v1.0/companies({id})/testVendors
-page 50100 "PR Test Vendor API"
+// Temporary (Phase 0 smoke test): moved to ID 50149 in #5, removed in #7.
+page 50149 "PR Test Vendor API"
 {
     PageType = API;
     APIPublisher = 'erpigl5';
