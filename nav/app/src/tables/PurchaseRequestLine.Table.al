@@ -80,6 +80,24 @@ table 50103 "Purchase Request Line"
         key(PK; "Document No.", "Line No.") { Clustered = true; SumIndexFields = "Line Amount"; }
     }
 
+    trigger OnInsert()
+    begin
+        PRManagement.CheckCanChangeLines("Document No.");
+    end;
+
+    trigger OnModify()
+    begin
+        PRManagement.CheckCanChangeLines("Document No.");
+    end;
+
+    trigger OnDelete()
+    begin
+        PRManagement.CheckCanChangeLines("Document No.");
+    end;
+
+    var
+        PRManagement: Codeunit "PR Management";
+
     local procedure UpdateLineAmount()
     begin
         "Line Amount" := Round(Quantity * "Est. Unit Cost");

@@ -74,6 +74,12 @@ table 50102 "Purchase Request Header"
         {
             Caption = 'Vendor No.';
             TableRelation = Vendor;
+
+            trigger OnValidate()
+            begin
+                if "Vendor No." <> '' then
+                    TestField(Status, Status::Approved);
+            end;
         }
         field(14; "Purchase Order No."; Code[20])
         {
@@ -119,10 +125,21 @@ table 50102 "Purchase Request Header"
         Status := Status::Draft;
     end;
 
+    trigger OnModify()
+    var
+        PRManagement: Codeunit "PR Management";
+    begin
+        // Status changes are made by codeunit "PR Management" with Modify() (no trigger);
+        // edits from pages and APIs run this check (BR-02).
+        PRManagement.CheckCanModify(Rec);
+    end;
+
     trigger OnDelete()
     var
         PurchaseRequestLine: Record "Purchase Request Line";
+        PRManagement: Codeunit "PR Management";
     begin
+        PRManagement.CheckCanDelete(Rec);
         PurchaseRequestLine.SetRange("Document No.", "No.");
         PurchaseRequestLine.DeleteAll(true);
     end;
