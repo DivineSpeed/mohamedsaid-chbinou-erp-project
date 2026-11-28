@@ -1,0 +1,442 @@
+Screens:
+  scrHome:
+    Properties:
+      Fill: =gblColorBg
+      LoadingSpinnerColor: =gblColorPrimary
+      OnVisible: |-
+        =If(IsBlank(gblUserSetup),
+            Set(gblUserSetup, LookUp('prUserSetups (erpigl5/purchaseRequest/v1.0)', Email = gblUserEmail));
+            Set(gblRole, If(IsBlank(gblUserSetup), "", Text(gblUserSetup.Role)));
+            Set(gblDepartment, gblUserSetup.'Department Code'));
+        ClearCollect(colRequests, 'purchaseRequests (erpigl5/purchaseRequest/v1.0)')
+    Children:
+      - recHomeHeader:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =gblColorPrimary
+            Height: =72
+            Width: =Parent.Width
+            X: =0
+            Y: =0
+      - lblHomeTitle:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =72
+            Size: =22
+            Text: ="Purchase Requests"
+            Width: =500
+            X: =32
+            Y: =0
+      - lblHomeUser:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Right
+            Color: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            Height: =72
+            Size: =13
+            Text: =User().FullName & "   ·   " & If(gblRole = "", "No role", gblRole) & If(IsBlank(gblDepartment), "", " · " & gblDepartment)
+            Width: =560
+            X: =Parent.Width - Self.Width - 32
+            Y: =0
+      - lblHomeGreeting:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorInk
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =52
+            Size: =24
+            Text: ="Hello " & First(Split(User().FullName, " ")).Value
+            Width: =900
+            X: =32
+            Y: =96
+      - lblHomeIntro:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorMuted
+            Font: =Font.'Segoe UI'
+            Height: =32
+            Size: =14
+            Text: =If(gblRole = "", "", "Here is what needs your attention.")
+            Width: =900
+            X: =32
+            Y: =146
+      - lblHomeNoAccess:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorDanger
+            Font: =Font.'Segoe UI'
+            Height: =72
+            Size: =15
+            Text: ="Your account is not set up for purchase requests yet. Ask the administrator to add you in Purchase Request User Setup."
+            Visible: =gblRole = ""
+            Width: =900
+            X: =32
+            Y: =190
+      - recHomeTile1:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =gblColorBorder
+            BorderThickness: =1
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =150
+            Visible: =gblRole <> ""
+            Width: =408
+            X: =32
+            Y: =200
+      - lblHomeTile1Count:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorPrimary
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =70
+            Size: =36
+            Text: |-
+              =Switch(gblRole,
+                  "Requester", CountRows(Filter(colRequests, Status = "Draft")),
+                  "Manager", CountRows(Filter(colRequests, 'Current Approver Email' = gblUserEmail)),
+                  "Finance Director", CountRows(Filter(colRequests, 'Current Approver Email' = gblUserEmail)),
+                  "Buyer", CountRows(Filter(colRequests, Status = "Approved")),
+                  "Admin", CountRows(Filter(colRequests, Status in ["Submitted", "Pending Finance"])),
+                  0)
+            Visible: =gblRole <> ""
+            Width: =360
+            X: =recHomeTile1.X + 24
+            Y: =recHomeTile1.Y + 20
+      - lblHomeTile1Caption:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorMuted
+            Font: =Font.'Segoe UI'
+            Height: =40
+            Size: =14
+            Text: |-
+              =Switch(gblRole,
+                  "Requester", "My drafts",
+                  "Manager", "Waiting for my approval",
+                  "Finance Director", "Waiting for my approval",
+                  "Buyer", "Approved, to order",
+                  "Admin", "In approval",
+                  "")
+            Visible: =gblRole <> ""
+            Width: =360
+            X: =recHomeTile1.X + 24
+            Y: =recHomeTile1.Y + 92
+      - recHomeTile2:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =gblColorBorder
+            BorderThickness: =1
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =150
+            Visible: =gblRole <> ""
+            Width: =408
+            X: =479
+            Y: =200
+      - lblHomeTile2Count:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorPrimary
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =70
+            Size: =36
+            Text: |-
+              =Switch(gblRole,
+                  "Requester", CountRows(Filter(colRequests, Status in ["Submitted", "Pending Finance"])),
+                  "Manager", CountRows(Filter(colRequests, Status in ["Submitted", "Pending Finance"])),
+                  "Finance Director", CountRows(Filter(colRequests, Status in ["Submitted", "Pending Finance"])),
+                  "Buyer", CountRows(Filter(colRequests, Status = "Ordered")),
+                  "Admin", CountRows(Filter(colRequests, Status = "Approved")),
+                  0)
+            Visible: =gblRole <> ""
+            Width: =360
+            X: =recHomeTile2.X + 24
+            Y: =recHomeTile2.Y + 20
+      - lblHomeTile2Caption:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorMuted
+            Font: =Font.'Segoe UI'
+            Height: =40
+            Size: =14
+            Text: |-
+              =Switch(gblRole,
+                  "Requester", "In approval",
+                  "Manager", "In approval (department)",
+                  "Finance Director", "In approval (all)",
+                  "Buyer", "Ordered, awaiting receipt",
+                  "Admin", "Approved, to order",
+                  "")
+            Visible: =gblRole <> ""
+            Width: =360
+            X: =recHomeTile2.X + 24
+            Y: =recHomeTile2.Y + 92
+      - recHomeTile3:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =gblColorBorder
+            BorderThickness: =1
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =150
+            Visible: =gblRole <> ""
+            Width: =408
+            X: =926
+            Y: =200
+      - lblHomeTile3Count:
+          Control: Label@2.5.1
+          Properties:
+            Color: =If(gblRole = "Requester", gblColorDanger, gblColorPrimary)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =70
+            Size: =36
+            Text: |-
+              =Switch(gblRole,
+                  "Requester", CountRows(Filter(colRequests, Status = "Rejected")),
+                  "Manager", CountRows(Filter(colRequests, Status = "Approved")),
+                  "Finance Director", CountRows(Filter(colRequests, Status = "Approved")),
+                  "Buyer", CountRows(Filter(colRequests, Status in ["Submitted", "Pending Finance"])),
+                  "Admin", CountRows(Filter(colRequests, Status = "Ordered")),
+                  0)
+            Visible: =gblRole <> ""
+            Width: =360
+            X: =recHomeTile3.X + 24
+            Y: =recHomeTile3.Y + 20
+      - lblHomeTile3Caption:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorMuted
+            Font: =Font.'Segoe UI'
+            Height: =40
+            Size: =14
+            Text: |-
+              =Switch(gblRole,
+                  "Requester", "Rejected, to revise",
+                  "Manager", "Approved",
+                  "Finance Director", "Approved",
+                  "Buyer", "In approval",
+                  "Admin", "Ordered, awaiting receipt",
+                  "")
+            Visible: =gblRole <> ""
+            Width: =360
+            X: =recHomeTile3.X + 24
+            Y: =recHomeTile3.Y + 92
+      - recHomeValue1:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =gblColorBorder
+            BorderThickness: =1
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =100
+            Visible: =gblRole <> ""
+            Width: =408
+            X: =32
+            Y: =370
+      - lblHomeValue1Amount:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorInk
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =44
+            Size: =22
+            Text: |-
+              =Text(Coalesce(Sum(Filter(colRequests, Status in ["Submitted", "Pending Finance"]), 'Total Amount'), 0), "#,##0.00") & " €"
+            Visible: =gblRole <> ""
+            Width: =360
+            X: =recHomeValue1.X + 24
+            Y: =recHomeValue1.Y + 12
+      - lblHomeValue1Caption:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorMuted
+            Font: =Font.'Segoe UI'
+            Height: =32
+            Size: =13
+            Text: ="Value in approval"
+            Visible: =gblRole <> ""
+            Width: =360
+            X: =recHomeValue1.X + 24
+            Y: =recHomeValue1.Y + 58
+      - recHomeValue2:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =gblColorBorder
+            BorderThickness: =1
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =100
+            Visible: =gblRole <> ""
+            Width: =408
+            X: =479
+            Y: =370
+      - lblHomeValue2Amount:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorInk
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =44
+            Size: =22
+            Text: |-
+              =Text(Coalesce(Sum(Filter(colRequests, Status = "Approved"), 'Total Amount'), 0), "#,##0.00") & " €"
+            Visible: =gblRole <> ""
+            Width: =360
+            X: =recHomeValue2.X + 24
+            Y: =recHomeValue2.Y + 12
+      - lblHomeValue2Caption:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorMuted
+            Font: =Font.'Segoe UI'
+            Height: =32
+            Size: =13
+            Text: ="Value approved, not yet ordered"
+            Visible: =gblRole <> ""
+            Width: =360
+            X: =recHomeValue2.X + 24
+            Y: =recHomeValue2.Y + 58
+      - recHomeValue3:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =gblColorBorder
+            BorderThickness: =1
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =100
+            Visible: =gblRole <> ""
+            Width: =408
+            X: =926
+            Y: =370
+      - lblHomeValue3Amount:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorInk
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =44
+            Size: =22
+            Text: |-
+              =CountRows(Filter(colRequests, Month('Request Date') = Month(Today()) && Year('Request Date') = Year(Today())))
+            Visible: =gblRole <> ""
+            Width: =360
+            X: =recHomeValue3.X + 24
+            Y: =recHomeValue3.Y + 12
+      - lblHomeValue3Caption:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorMuted
+            Font: =Font.'Segoe UI'
+            Height: =32
+            Size: =13
+            Text: ="Requests created this month"
+            Visible: =gblRole <> ""
+            Width: =360
+            X: =recHomeValue3.X + 24
+            Y: =recHomeValue3.Y + 58
+      - btnHomeRequests:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =gblColorPrimary
+            Color: =RGBA(255, 255, 255, 1)
+            Fill: =gblColorPrimary
+            Font: =Font.'Segoe UI'
+            Height: =56
+            HoverFill: =ColorFade(gblColorPrimary, -20%)
+            OnSelect: |-
+              =Navigate(scrRequests, ScreenTransition.None, {locStatusFilter: "All"})
+            RadiusBottomLeft: =6
+            RadiusBottomRight: =6
+            RadiusTopLeft: =6
+            RadiusTopRight: =6
+            Size: =15
+            Text: ="View requests"
+            Visible: =gblRole <> ""
+            Width: =300
+            X: =32
+            Y: =500
+      - btnHomeNew:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =gblColorPrimary
+            Color: =gblColorPrimary
+            Fill: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            Height: =56
+            HoverFill: =gblColorPrimaryLight
+            OnSelect: |-
+              =Navigate(scrRequestEdit, ScreenTransition.None, {locMode: "New", locRequest: Blank()})
+            RadiusBottomLeft: =6
+            RadiusBottomRight: =6
+            RadiusTopLeft: =6
+            RadiusTopRight: =6
+            Size: =15
+            Text: ="New request"
+            Visible: =gblRole in ["Requester", "Admin"]
+            Width: =300
+            X: =356
+            Y: =500
+      - btnHomeApprovals:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =gblColorPrimary
+            Color: =gblColorPrimary
+            Fill: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            Height: =56
+            HoverFill: =gblColorPrimaryLight
+            OnSelect: =Navigate(scrApprovals, ScreenTransition.None)
+            RadiusBottomLeft: =6
+            RadiusBottomRight: =6
+            RadiusTopLeft: =6
+            RadiusTopRight: =6
+            Size: =15
+            Text: ="My approvals"
+            Visible: =gblRole in ["Manager", "Finance Director", "Admin"]
+            Width: =300
+            X: =If(gblRole = "Admin", 680, 356)
+            Y: =500
+      - btnHomePurchasing:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =gblColorPrimary
+            Color: =gblColorPrimary
+            Fill: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            Height: =56
+            HoverFill: =gblColorPrimaryLight
+            OnSelect: =Navigate(scrPurchasing, ScreenTransition.None)
+            RadiusBottomLeft: =6
+            RadiusBottomRight: =6
+            RadiusTopLeft: =6
+            RadiusTopRight: =6
+            Size: =15
+            Text: ="Purchasing"
+            Visible: =gblRole in ["Buyer", "Admin"]
+            Width: =300
+            X: =If(gblRole = "Admin", 1004, 356)
+            Y: =500
+      - btnHomeRefresh:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =gblColorBorder
+            Color: =gblColorMuted
+            Fill: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            Height: =40
+            HoverFill: =gblColorBg
+            OnSelect: =Refresh('purchaseRequests (erpigl5/purchaseRequest/v1.0)'); ClearCollect(colRequests, 'purchaseRequests (erpigl5/purchaseRequest/v1.0)')
+            RadiusBottomLeft: =6
+            RadiusBottomRight: =6
+            RadiusTopLeft: =6
+            RadiusTopRight: =6
+            Size: =13
+            Text: ="Refresh"
+            Visible: =gblRole <> ""
+            Width: =140
+            X: =Parent.Width - Self.Width - 32
+            Y: =110

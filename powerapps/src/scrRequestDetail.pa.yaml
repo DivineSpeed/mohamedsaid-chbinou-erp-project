@@ -1,0 +1,590 @@
+Screens:
+  scrRequestDetail:
+    Properties:
+      Fill: =gblColorBg
+      LoadingSpinnerColor: =gblColorPrimary
+      OnVisible: |-
+        =UpdateContext({
+            locConfirmDelete: false,
+            locRequest: LookUp('purchaseRequests (erpigl5/purchaseRequest/v1.0)', 'No.' = locRequest.'No.')
+        });
+        UpdateContext({
+            locIsOwner: gblRole = "Admin" || Lower(locRequest.'Requester Email') = gblUserEmail
+        });
+        ClearCollect(colDetLines, Filter('purchaseRequestLines (erpigl5/purchaseRequest/v1.0)', 'Document No.' = locRequest.'No.'));
+        ClearCollect(colDetHistory, Sort(Filter('prApprovalEntries (erpigl5/purchaseRequest/v1.0)', 'Request No.' = locRequest.'No.'), 'Entry No.', SortOrder.Ascending))
+    Children:
+      - recDetHeader:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =gblColorPrimary
+            Height: =72
+            Width: =Parent.Width
+            X: =0
+            Y: =0
+      - icoDetBack:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            AccessibleLabel: ="Back to the list"
+            Color: =RGBA(255, 255, 255, 1)
+            Height: =72
+            Icon: =Icon.ArrowLeft
+            OnSelect: =Navigate(scrRequests, ScreenTransition.None)
+            PaddingBottom: =22
+            PaddingLeft: =22
+            PaddingRight: =22
+            PaddingTop: =22
+            Tooltip: ="Back to the list"
+            Width: =72
+            X: =8
+            Y: =0
+      - lblDetTitle:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =72
+            Size: =22
+            Text: ="Purchase request " & locRequest.'No.'
+            Width: =700
+            X: =84
+            Y: =0
+      - lblDetStatus:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            Color: |-
+              =Switch(locRequest.Status,
+                  "Draft", gblColorMuted,
+                  "Submitted", gblColorWarning,
+                  "Pending Finance", gblColorWarning,
+                  "Approved", gblColorSuccess,
+                  "Rejected", gblColorDanger,
+                  "Ordered", gblColorPrimary,
+                  gblColorInk)
+            Fill: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =36
+            Size: =13
+            Text: =locRequest.Status
+            Width: =180
+            X: =Parent.Width - Self.Width - 32
+            Y: =18
+      - recDetInfo:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =gblColorBorder
+            BorderThickness: =1
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =150
+            Width: =Parent.Width - 64
+            X: =32
+            Y: =88
+      - lblDetDescription:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorInk
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =34
+            Size: =16
+            Text: =locRequest.Description
+            Width: =880
+            X: =52
+            Y: =96
+      - lblDetJustification:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorMuted
+            Font: =Font.'Segoe UI'
+            Height: =40
+            Size: =12
+            Text: =locRequest.Justification
+            VerticalAlign: =VerticalAlign.Top
+            Width: =880
+            X: =52
+            Y: =130
+      - lblDetRequester:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorInk
+            Font: =Font.'Segoe UI'
+            Height: =28
+            Size: =12
+            Text: |-
+              ="Requester: " & Coalesce(locRequest.'Requester Name', locRequest.'Requester Email') & "   ·   Department: " & locRequest.'Department Code'
+            Width: =620
+            X: =52
+            Y: =172
+      - lblDetDates:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorInk
+            Font: =Font.'Segoe UI'
+            Height: =28
+            Size: =12
+            Text: |-
+              ="Requested on " & Text(locRequest.'Request Date', "dd/mm/yyyy") & If(IsBlank(locRequest.'Needed-by Date') || Year(locRequest.'Needed-by Date') < 1900, "", "   ·   Needed by " & Text(locRequest.'Needed-by Date', "dd/mm/yyyy"))
+            Width: =620
+            X: =52
+            Y: =200
+      - lblDetApprover:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorWarning
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =28
+            Size: =12
+            Text: |-
+              ="Waiting for: " & locRequest.'Current Approver Email' & If(locRequest.'Reminder Due', "   (reminder due)", "")
+            Visible: =locRequest.Status in ["Submitted", "Pending Finance"]
+            Width: =560
+            X: =680
+            Y: =172
+      - lblDetPurchasing:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorInk
+            Font: =Font.'Segoe UI'
+            Height: =28
+            Size: =12
+            Text: |-
+              ="Vendor: " & Coalesce(locRequest.'Vendor No.', "-") & "   ·   Purchase order: " & Coalesce(locRequest.'Purchase Order No.', "-")
+            Visible: =locRequest.Status in ["Approved", "Ordered", "Closed"]
+            Width: =560
+            X: =680
+            Y: =200
+      - lblDetTotalCaption:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Right
+            Color: =gblColorMuted
+            Font: =Font.'Segoe UI'
+            Height: =26
+            Size: =12
+            Text: ="Total amount"
+            Width: =320
+            X: =Parent.Width - Self.Width - 52
+            Y: =96
+      - lblDetTotal:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Right
+            Color: =gblColorPrimary
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =48
+            Size: =28
+            Text: =Text(locRequest.'Total Amount', "#,##0.00") & " €"
+            Width: =320
+            X: =Parent.Width - Self.Width - 52
+            Y: =120
+      - btnDetEdit:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =gblColorPrimary
+            Color: =gblColorPrimary
+            Fill: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HoverFill: =gblColorPrimaryLight
+            OnSelect: |-
+              =Navigate(scrRequestEdit, ScreenTransition.None, {locMode: "Edit", locRequest: locRequest})
+            RadiusBottomLeft: =6
+            RadiusBottomRight: =6
+            RadiusTopLeft: =6
+            RadiusTopRight: =6
+            Size: =14
+            Text: ="Edit"
+            Visible: =locRequest.Status = "Draft" && locIsOwner
+            Width: =140
+            X: =32
+            Y: =252
+      - btnDetSubmit:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =gblColorPrimary
+            Color: =RGBA(255, 255, 255, 1)
+            Fill: =gblColorPrimary
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HoverFill: =ColorFade(gblColorPrimary, -20%)
+            OnSelect: =Notify("Submit starts the approval flow. It will be connected in Phase 5.", NotificationType.Information)
+            RadiusBottomLeft: =6
+            RadiusBottomRight: =6
+            RadiusTopLeft: =6
+            RadiusTopRight: =6
+            Size: =14
+            Text: ="Submit"
+            Visible: =locRequest.Status = "Draft" && locIsOwner
+            Width: =140
+            X: =188
+            Y: =252
+      - btnDetDelete:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =gblColorDanger
+            Color: =gblColorDanger
+            Fill: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HoverFill: =ColorFade(gblColorDanger, 88%)
+            OnSelect: |-
+              =UpdateContext({locConfirmDelete: true})
+            RadiusBottomLeft: =6
+            RadiusBottomRight: =6
+            RadiusTopLeft: =6
+            RadiusTopRight: =6
+            Size: =14
+            Text: ="Delete"
+            Visible: =locRequest.Status = "Draft" && locIsOwner && !locConfirmDelete
+            Width: =140
+            X: =344
+            Y: =252
+      - btnDetConfirmDelete:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =gblColorDanger
+            Color: =RGBA(255, 255, 255, 1)
+            Fill: =gblColorDanger
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HoverFill: =ColorFade(gblColorDanger, -20%)
+            OnSelect: |-
+              =Remove('purchaseRequests (erpigl5/purchaseRequest/v1.0)', LookUp('purchaseRequests (erpigl5/purchaseRequest/v1.0)', 'No.' = locRequest.'No.'));
+              If(IsEmpty(Errors('purchaseRequests (erpigl5/purchaseRequest/v1.0)')),
+                  Notify("Purchase request " & locRequest.'No.' & " was deleted.", NotificationType.Success);
+                  Navigate(scrRequests, ScreenTransition.None),
+                  Notify(First(Errors('purchaseRequests (erpigl5/purchaseRequest/v1.0)')).Message, NotificationType.Error))
+            RadiusBottomLeft: =6
+            RadiusBottomRight: =6
+            RadiusTopLeft: =6
+            RadiusTopRight: =6
+            Size: =14
+            Text: ="Confirm delete"
+            Visible: =locRequest.Status = "Draft" && locIsOwner && locConfirmDelete
+            Width: =160
+            X: =344
+            Y: =252
+      - btnDetRevise:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =gblColorPrimary
+            Color: =RGBA(255, 255, 255, 1)
+            Fill: =gblColorPrimary
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HoverFill: =ColorFade(gblColorPrimary, -20%)
+            OnSelect: =Notify("Revise puts the request back to Draft. It will be connected in Phase 5.", NotificationType.Information)
+            RadiusBottomLeft: =6
+            RadiusBottomRight: =6
+            RadiusTopLeft: =6
+            RadiusTopRight: =6
+            Size: =14
+            Text: ="Revise"
+            Visible: =locRequest.Status = "Rejected" && locIsOwner
+            Width: =140
+            X: =32
+            Y: =252
+      - btnDetToPurchasing:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =gblColorPrimary
+            Color: =RGBA(255, 255, 255, 1)
+            Fill: =gblColorPrimary
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HoverFill: =ColorFade(gblColorPrimary, -20%)
+            OnSelect: =Navigate(scrPurchasing, ScreenTransition.None)
+            RadiusBottomLeft: =6
+            RadiusBottomRight: =6
+            RadiusTopLeft: =6
+            RadiusTopRight: =6
+            Size: =14
+            Text: ="Order in Purchasing"
+            Visible: =locRequest.Status = "Approved" && gblRole in ["Buyer", "Admin"]
+            Width: =200
+            X: =32
+            Y: =252
+      - conDetLines:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            BorderColor: =gblColorBorder
+            BorderThickness: =1
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =Parent.Height - Self.Y - 24
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =0
+            Width: =824
+            X: =32
+            Y: =If(btnDetEdit.Visible || btnDetRevise.Visible || btnDetToPurchasing.Visible, 308, 252)
+          Children:
+            - lblDetLinesTitle:
+                Control: Label@2.5.1
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  Color: =gblColorInk
+                  FillPortions: =0
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =44
+                  LayoutMinHeight: =44
+                  PaddingLeft: =12
+                  Size: =15
+                  Text: ="Lines (" & CountRows(colDetLines) & ")"
+            - conDetLinesColumns:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  Fill: =gblColorPrimaryLight
+                  FillPortions: =0
+                  Height: =32
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =0
+                  LayoutMinHeight: =32
+                  PaddingLeft: =12
+                Children:
+                  - lblDetColItem:
+                      Control: Label@2.5.1
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Color: =gblColorPrimary
+                        FillPortions: =0
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        LayoutMinWidth: =72
+                        Size: =11
+                        Text: ="Item"
+                        Width: =72
+                  - lblDetColDescription:
+                      Control: Label@2.5.1
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Color: =gblColorPrimary
+                        FillPortions: =0
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        LayoutMinWidth: =366
+                        Size: =11
+                        Text: ="Description"
+                        Width: =366
+                  - lblDetColQuantity:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Color: =gblColorPrimary
+                        FillPortions: =0
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        LayoutMinWidth: =110
+                        Size: =11
+                        Text: ="Quantity"
+                        Width: =110
+                  - lblDetColCost:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Color: =gblColorPrimary
+                        FillPortions: =0
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        LayoutMinWidth: =130
+                        Size: =11
+                        Text: ="Est. unit cost"
+                        Width: =130
+                  - lblDetColAmount:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Color: =gblColorPrimary
+                        FillPortions: =0
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        LayoutMinWidth: =120
+                        Size: =11
+                        Text: ="Line amount"
+                        Width: =120
+            - galDetLines:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  BorderThickness: =0
+                  FillPortions: =1
+                  Items: =Sort(colDetLines, 'Line No.', SortOrder.Ascending)
+                  LayoutMinHeight: =100
+                  TemplatePadding: =0
+                  TemplateSize: =48
+                Children:
+                  - lblDetLineItem:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =gblColorInk
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =Parent.TemplateHeight
+                        Size: =12
+                        Text: =ThisItem.'Item No.'
+                        Width: =72
+                        X: =12
+                        Y: =0
+                  - lblDetLineDescription:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =gblColorInk
+                        Font: =Font.'Segoe UI'
+                        Height: =Parent.TemplateHeight
+                        Size: =12
+                        Text: =ThisItem.Description
+                        Width: =366
+                        X: =84
+                        Y: =0
+                  - lblDetLineQuantity:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        Color: =gblColorInk
+                        Font: =Font.'Segoe UI'
+                        Height: =Parent.TemplateHeight
+                        Size: =12
+                        Text: =ThisItem.Quantity & " " & ThisItem.'Unit of Measure Code'
+                        Width: =110
+                        X: =450
+                        Y: =0
+                  - lblDetLineCost:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        Color: =gblColorInk
+                        Font: =Font.'Segoe UI'
+                        Height: =Parent.TemplateHeight
+                        Size: =12
+                        Text: =Text(ThisItem.'Est. Unit Cost', "#,##0.00")
+                        Width: =130
+                        X: =560
+                        Y: =0
+                  - lblDetLineAmount:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        Color: =gblColorInk
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =Parent.TemplateHeight
+                        Size: =12
+                        Text: =Text(ThisItem.'Line Amount', "#,##0.00")
+                        Width: =120
+                        X: =690
+                        Y: =0
+                  - recDetLineSeparator:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =gblColorBorder
+                        Height: =1
+                        Width: =Parent.TemplateWidth
+                        X: =0
+                        Y: =Parent.TemplateHeight - 1
+      - conDetHistory:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            BorderColor: =gblColorBorder
+            BorderThickness: =1
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =Parent.Height - Self.Y - 24
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =0
+            Width: =Parent.Width - 880 - 32
+            X: =880
+            Y: =If(btnDetEdit.Visible || btnDetRevise.Visible || btnDetToPurchasing.Visible, 308, 252)
+          Children:
+            - lblDetHistoryTitle:
+                Control: Label@2.5.1
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  Color: =gblColorInk
+                  FillPortions: =0
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =44
+                  LayoutMinHeight: =44
+                  PaddingLeft: =12
+                  Size: =15
+                  Text: ="Approval history"
+            - lblDetHistoryEmpty:
+                Control: Label@2.5.1
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  Color: =gblColorMuted
+                  FillPortions: =0
+                  Font: =Font.'Segoe UI'
+                  Height: =36
+                  LayoutMinHeight: =36
+                  PaddingLeft: =12
+                  Size: =12
+                  Text: ="No decision recorded yet."
+                  Visible: =IsEmpty(colDetHistory)
+            - galDetHistory:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  BorderThickness: =0
+                  FillPortions: =1
+                  Items: =colDetHistory
+                  LayoutMinHeight: =100
+                  TemplatePadding: =0
+                  TemplateSize: =84
+                Children:
+                  - lblDetHistDecision:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =If(ThisItem.Decision = "Rejected", gblColorDanger, gblColorSuccess)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =26
+                        Size: =12
+                        Text: |-
+                          =ThisItem.Decision & " · level " & ThisItem.Level & If(ThisItem.Level = 2, " (finance)", " (manager)")
+                        Width: =Parent.TemplateWidth - 24
+                        X: =12
+                        Y: =6
+                  - lblDetHistWho:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =gblColorMuted
+                        Font: =Font.'Segoe UI'
+                        Height: =22
+                        Size: =11
+                        Text: =ThisItem.'Approver Email' & " · " & Text(ThisItem.'Decision Date-Time', "dd/mm/yyyy hh:mm")
+                        Width: =Parent.TemplateWidth - 24
+                        X: =12
+                        Y: =32
+                  - lblDetHistComment:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =gblColorInk
+                        Font: =Font.'Segoe UI'
+                        Height: =24
+                        Italic: =true
+                        Size: =11
+                        Text: =ThisItem.Comment
+                        Width: =Parent.TemplateWidth - 24
+                        X: =12
+                        Y: =54
+                  - recDetHistSeparator:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =gblColorBorder
+                        Height: =1
+                        Width: =Parent.TemplateWidth
+                        X: =0
+                        Y: =Parent.TemplateHeight - 1
