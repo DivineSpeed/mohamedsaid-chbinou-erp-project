@@ -1,0 +1,17 @@
+# AL build output and caches
+.alpackages/
+.alcache/
+.snapshots/
+*.app
+rad.json
+*.g.xlf
+TestResults*.xml
+
+# Editors / OS
+.vs/
+Thumbs.db
+.DS_Store
+
+# Local secrets (never commit)
+.env
+*.pfx
