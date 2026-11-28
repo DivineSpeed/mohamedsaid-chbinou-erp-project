@@ -121,7 +121,7 @@ table 50102 "Purchase Request Header"
         end;
         InitRequester();
         if "Request Date" = 0D then
-            "Request Date" := WorkDate();
+            "Request Date" := Today(); // real creation date, not the (demo) work date
         Status := Status::Draft;
     end;
 

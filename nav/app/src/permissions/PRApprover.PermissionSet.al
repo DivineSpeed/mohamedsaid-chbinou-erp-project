@@ -11,5 +11,6 @@ permissionset 50102 "PR-APPROVER"
     Permissions =
         tabledata "Purchase Request Header" = RM,
         tabledata "Purchase Request Line" = R,
-        tabledata "PR Approval Entry" = RI;
+        tabledata "PR Approval Entry" = RI,
+        report "Purchase Requests by Dept." = X;
 }
