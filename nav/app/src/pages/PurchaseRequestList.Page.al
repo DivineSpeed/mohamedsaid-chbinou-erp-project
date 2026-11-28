@@ -62,6 +62,13 @@ page 50102 "Purchase Request List"
     var
         StatusStyle: Text;
 
+    trigger OnOpenPage()
+    var
+        PRManagement: Codeunit "PR Management";
+    begin
+        PRManagement.ApplyVisibilityFilter(Rec);
+    end;
+
     trigger OnAfterGetRecord()
     begin
         case Rec.Status of

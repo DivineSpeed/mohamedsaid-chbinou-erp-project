@@ -16,6 +16,7 @@ codeunit 50100 "PR Management"
         NotRequesterErr: Label 'Only the requester (%1) can change purchase request %2.', Comment = '%1 = requester email, %2 = request number';
         NotBuyerErr: Label 'Only a buyer can do this on purchase request %1.', Comment = '%1 = request number';
         StatusLockedErr: Label 'Purchase request %1 cannot be changed while its status is %2.', Comment = '%1 = request number, %2 = status';
+        NoAccessTok: Label '<no access>', Locked = true;
 
     /// <summary>Submits a Draft request for approval by the manager of its department (BR-01, BR-03).</summary>
     procedure Submit(var PurchaseRequest: Record "Purchase Request Header")
@@ -198,6 +199,71 @@ codeunit 50100 "PR Management"
         if PurchaseRequest.Status <> PurchaseRequest.Status::Draft then
             Error(StatusLockedErr, PurchaseRequest."No.", PurchaseRequest.Status);
         CheckRequesterOrAdmin(PurchaseRequest);
+    end;
+
+    /// <summary>
+    /// Visibility of purchase requests for the signed-in user (BR-08). Returns false when the user sees everything
+    /// (finance director, buyer, admin). Otherwise exactly one of the two filters is set:
+    /// RequesterEmailFilter for requesters (and users not set up), DepartmentFilter for managers.
+    /// </summary>
+    procedure GetVisibilityFilter(var RequesterEmailFilter: Text[80]; var DepartmentFilter: Code[20]): Boolean
+    var
+        PRUserSetup: Record "PR User Setup";
+    begin
+        RequesterEmailFilter := '';
+        DepartmentFilter := '';
+        if not GetCurrentUserSetup(PRUserSetup) then begin
+            RequesterEmailFilter := GetCurrentUserEmail();
+            if RequesterEmailFilter = '' then
+                RequesterEmailFilter := NoAccessTok;
+            exit(true);
+        end;
+        case PRUserSetup.Role of
+            PRUserSetup.Role::Requester:
+                begin
+                    RequesterEmailFilter := PRUserSetup.Email;
+                    exit(true);
+                end;
+            PRUserSetup.Role::Manager:
+                begin
+                    DepartmentFilter := PRUserSetup."Department Code";
+                    if DepartmentFilter = '' then
+                        DepartmentFilter := NoAccessTok;
+                    exit(true);
+                end;
+        end;
+        exit(false);
+    end;
+
+    /// <summary>Applies BR-08 to a list of requests (filter group 2, so users cannot remove it).</summary>
+    procedure ApplyVisibilityFilter(var PurchaseRequest: Record "Purchase Request Header")
+    var
+        RequesterEmailFilter: Text[80];
+        DepartmentFilter: Code[20];
+    begin
+        if not GetVisibilityFilter(RequesterEmailFilter, DepartmentFilter) then
+            exit;
+        PurchaseRequest.FilterGroup(2);
+        if RequesterEmailFilter <> '' then
+            PurchaseRequest.SetRange("Requester Email", RequesterEmailFilter);
+        if DepartmentFilter <> '' then
+            PurchaseRequest.SetRange("Department Code", DepartmentFilter);
+        PurchaseRequest.FilterGroup(0);
+    end;
+
+    /// <summary>True when an approval reminder is due (BR-09): waiting for a decision longer than the reminder delay.</summary>
+    procedure IsReminderDue(PurchaseRequest: Record "Purchase Request Header"): Boolean
+    var
+        PRSetup: Record "PR Setup";
+        WaitingMs: BigInteger;
+    begin
+        if not (PurchaseRequest.Status in [PurchaseRequest.Status::Submitted, PurchaseRequest.Status::"Pending Finance"]) then
+            exit(false);
+        if PurchaseRequest."Submitted At" = 0DT then
+            exit(false);
+        PRSetup.GetSetup();
+        WaitingMs := CurrentDateTime() - PurchaseRequest."Submitted At";
+        exit(WaitingMs > PRSetup."Reminder After (days)" * 86400000L);
     end;
 
     /// <summary>Lowercase authentication email of the signed-in user.</summary>
