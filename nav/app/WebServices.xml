@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Classic web service published automatically when the extension is installed (OData V4 and SOAP). -->
+<ExportedData>
+  <TenantWebServiceCollection>
+    <TenantWebService>
+      <ObjectType>Page</ObjectType>
+      <ServiceName>PurchaseRequests</ServiceName>
+      <ObjectID>50102</ObjectID>
+      <Published>true</Published>
+    </TenantWebService>
+  </TenantWebServiceCollection>
+</ExportedData>
