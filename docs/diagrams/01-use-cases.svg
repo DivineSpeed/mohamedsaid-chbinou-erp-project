@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" width="1000" height="600" role="img" aria-label="UML use-case diagram: requester, department manager, finance director, buyer, administrator and a scheduler interact with the Purchase Request Management system" font-family="'IBM Plex Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#1c2330">
+  <defs>
+    <marker id="f1-open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10" fill="none" stroke="#39424f" stroke-width="1.4"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="600" fill="#ffffff"/>
+
+  <!-- System boundary -->
+  <rect x="230" y="30" width="560" height="545" rx="6" fill="#f5f7fa" stroke="#8a93a1" stroke-width="1.2"/>
+  <text x="510" y="54" text-anchor="middle" font-size="13" font-weight="600">«system» Purchase Request Management</text>
+
+  <!-- Associations (actor to use case) -->
+  <g stroke="#39424f" stroke-width="1.2" fill="none">
+    <line x1="128" y1="195" x2="280" y2="100"/>
+    <line x1="128" y1="195" x2="280" y2="155"/>
+    <line x1="128" y1="195" x2="280" y2="210"/>
+    <line x1="128" y1="195" x2="280" y2="265"/>
+    <line x1="128" y1="195" x2="280" y2="320"/>
+    <line x1="128" y1="395" x2="280" y2="390"/>
+    <line x1="128" y1="395" x2="280" y2="445"/>
+    <line x1="128" y1="495" x2="280" y2="500"/>
+    <line x1="128" y1="495" x2="280" y2="445"/>
+    <line x1="872" y1="180" x2="720" y2="155"/>
+    <line x1="872" y1="180" x2="720" y2="220"/>
+    <line x1="872" y1="385" x2="720" y2="390"/>
+    <line x1="872" y1="495" x2="720" y2="470"/>
+    <line x1="872" y1="495" x2="720" y2="530"/>
+  </g>
+
+  <!-- «include» dependencies -->
+  <g stroke="#39424f" stroke-width="1.2" fill="none" stroke-dasharray="5 4">
+    <polyline points="480,390 500,390 500,305 518,305" marker-end="url(#f1-open)"/>
+    <polyline points="480,500 500,500 500,390"/>
+    <line x1="620" y1="242" x2="620" y2="281" marker-end="url(#f1-open)"/>
+    <line x1="620" y1="368" x2="620" y2="329" marker-end="url(#f1-open)"/>
+  </g>
+  <g font-size="10.5" font-style="italic" fill="#5d6675">
+    <text x="506" y="436">«include»</text>
+    <text x="628" y="266">«include»</text>
+    <text x="628" y="352">«include»</text>
+  </g>
+
+  <!-- Use cases: requester and approvers (left column) -->
+  <g stroke="#39424f" stroke-width="1.3" fill="#ffffff">
+    <ellipse cx="380" cy="100" rx="100" ry="22"/>
+    <ellipse cx="380" cy="155" rx="100" ry="22"/>
+    <ellipse cx="380" cy="210" rx="100" ry="22"/>
+    <ellipse cx="380" cy="265" rx="100" ry="22"/>
+    <ellipse cx="380" cy="320" rx="100" ry="22"/>
+    <ellipse cx="380" cy="390" rx="100" ry="22"/>
+    <ellipse cx="380" cy="445" rx="100" ry="22"/>
+    <ellipse cx="380" cy="500" rx="100" ry="26"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="380" y="104">Create / edit draft request</text>
+    <text x="380" y="159">Manage request lines</text>
+    <text x="380" y="214">Submit request</text>
+    <text x="380" y="269">Revise rejected request</text>
+    <text x="380" y="324">Track request status</text>
+    <text x="380" y="394">Approve / reject · level 1</text>
+    <text x="380" y="449">Consult approval queue</text>
+    <text x="380" y="497">Approve / reject · level 2</text>
+    <text x="380" y="512" font-size="10.5" fill="#5d6675">(amount &gt; 5,000 €)</text>
+  </g>
+
+  <!-- Use cases: buyer, system, administrator (right column) -->
+  <g stroke="#39424f" stroke-width="1.3" fill="#ffffff">
+    <ellipse cx="620" cy="155" rx="100" ry="22"/>
+    <ellipse cx="620" cy="220" rx="100" ry="22"/>
+    <ellipse cx="620" cy="390" rx="100" ry="22"/>
+    <ellipse cx="620" cy="470" rx="100" ry="22"/>
+    <ellipse cx="620" cy="530" rx="100" ry="22"/>
+  </g>
+  <ellipse cx="620" cy="305" rx="100" ry="22" fill="#e3f1f2" stroke="#0e6b75" stroke-width="1.5"/>
+  <g text-anchor="middle">
+    <text x="620" y="159">Create purchase order</text>
+    <text x="620" y="224">Post goods receipt</text>
+    <text x="620" y="309" fill="#0b4f57" font-weight="600">Notify by email / Teams</text>
+    <text x="620" y="394">Send overdue reminders</text>
+    <text x="620" y="474">Configure setup &amp; numbering</text>
+    <text x="620" y="534">Manage users &amp; roles</text>
+  </g>
+
+  <!-- Actors -->
+  <g stroke="#1c2330" stroke-width="1.5" fill="#ffffff">
+    <circle cx="110" cy="175" r="9"/><line x1="110" y1="184" x2="110" y2="209"/><line x1="95" y1="193" x2="125" y2="193"/><line x1="110" y1="209" x2="98" y2="231"/><line x1="110" y1="209" x2="122" y2="231"/>
+    <circle cx="110" cy="375" r="9"/><line x1="110" y1="384" x2="110" y2="409"/><line x1="95" y1="393" x2="125" y2="393"/><line x1="110" y1="409" x2="98" y2="431"/><line x1="110" y1="409" x2="122" y2="431"/>
+    <circle cx="110" cy="475" r="9"/><line x1="110" y1="484" x2="110" y2="509"/><line x1="95" y1="493" x2="125" y2="493"/><line x1="110" y1="509" x2="98" y2="531"/><line x1="110" y1="509" x2="122" y2="531"/>
+    <circle cx="890" cy="160" r="9"/><line x1="890" y1="169" x2="890" y2="194"/><line x1="875" y1="178" x2="905" y2="178"/><line x1="890" y1="194" x2="878" y2="216"/><line x1="890" y1="194" x2="902" y2="216"/>
+    <circle cx="890" cy="365" r="9"/><line x1="890" y1="374" x2="890" y2="399"/><line x1="875" y1="383" x2="905" y2="383"/><line x1="890" y1="399" x2="878" y2="421"/><line x1="890" y1="399" x2="902" y2="421"/>
+    <circle cx="890" cy="475" r="9"/><line x1="890" y1="484" x2="890" y2="509"/><line x1="875" y1="493" x2="905" y2="493"/><line x1="890" y1="509" x2="878" y2="531"/><line x1="890" y1="509" x2="902" y2="531"/>
+  </g>
+  <g text-anchor="middle" font-weight="600">
+    <text x="110" y="249">Requester</text>
+    <text x="110" y="449">Department Manager</text>
+    <text x="110" y="549">Finance Director</text>
+    <text x="890" y="234">Buyer</text>
+    <text x="890" y="439">Scheduler</text>
+    <text x="890" y="549">Administrator</text>
+  </g>
+  <text x="890" y="453" text-anchor="middle" font-size="10.5" fill="#5d6675">«timer, daily»</text>
+</svg>
