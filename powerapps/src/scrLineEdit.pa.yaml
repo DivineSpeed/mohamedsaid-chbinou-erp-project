@@ -1,0 +1,351 @@
+Screens:
+  scrLineEdit:
+    Properties:
+      Fill: =gblColorBg
+      LoadingSpinnerColor: =gblColorPrimary
+      OnVisible: |-
+        =UpdateContext({locConfirmLineDelete: false});
+        Reset(cmbLineItem);
+        Reset(txtLineQuantity);
+        Reset(txtLineCost)
+    Children:
+      - recLineHeader:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =gblColorPrimary
+            Height: =72
+            Width: =Parent.Width
+            X: =0
+            Y: =0
+      - icoLineBack:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            AccessibleLabel: ="Back to the request"
+            Color: =RGBA(255, 255, 255, 1)
+            Height: =72
+            Icon: =Icon.ArrowLeft
+            OnSelect: |-
+              =Navigate(scrRequestEdit, ScreenTransition.None, {locRequest: locRequest})
+            PaddingBottom: =22
+            PaddingLeft: =22
+            PaddingRight: =22
+            PaddingTop: =22
+            Tooltip: ="Back to the request"
+            Width: =72
+            X: =8
+            Y: =0
+      - lblLineTitle:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =72
+            Size: =22
+            Text: =If(IsBlank(locLine), "New line", "Edit line") & " · " & locRequest.'No.'
+            Width: =900
+            X: =84
+            Y: =0
+      - recLineForm:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =gblColorBorder
+            BorderThickness: =1
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =480
+            Width: =700
+            X: =32
+            Y: =88
+      - lblLineItemCaption:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorMuted
+            Font: =Font.'Segoe UI'
+            Height: =26
+            Size: =12
+            Text: ="Item *"
+            Width: =640
+            X: =52
+            Y: =104
+      - cmbLineItem:
+          Control: Classic/ComboBox@2.4.0
+          Properties:
+            BorderColor: =gblColorBorder
+            ChevronBackground: =gblColorPrimary
+            ChevronFill: =RGBA(255, 255, 255, 1)
+            DefaultSelectedItems: |-
+              =If(IsBlank(locLine), Blank(), Filter('items (v2.0)', number = locLine.'Item No.'))
+            DisplayFields: =["number", "displayName"]
+            Font: =Font.'Segoe UI'
+            Height: =44
+            InputTextPlaceholder: ="Search an item by number or name"
+            Items: =Filter('items (v2.0)', blocked = false)
+            SearchFields: =["number", "displayName"]
+            SelectionFill: =gblColorPrimary
+            SelectMultiple: =false
+            Size: =13
+            Width: =640
+            X: =52
+            Y: =130
+      - lblLineQuantityCaption:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorMuted
+            Font: =Font.'Segoe UI'
+            Height: =26
+            Size: =12
+            Text: ="Quantity *"
+            Width: =300
+            X: =52
+            Y: =196
+      - txtLineQuantity:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            BorderColor: =gblColorBorder
+            Default: =If(IsBlank(locLine), "1", Text(locLine.Quantity))
+            Font: =Font.'Segoe UI'
+            Format: =TextFormat.Number
+            Height: =44
+            HoverBorderColor: =gblColorPrimary
+            Size: =13
+            Width: =200
+            X: =52
+            Y: =222
+      - lblLineUnit:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorInk
+            Font: =Font.'Segoe UI'
+            Height: =44
+            Size: =13
+            Text: =Coalesce(cmbLineItem.Selected.baseUnitOfMeasureCode, locLine.'Unit of Measure Code')
+            Width: =200
+            X: =264
+            Y: =222
+      - lblLineCostCaption:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorMuted
+            Font: =Font.'Segoe UI'
+            Height: =26
+            Size: =12
+            Text: ="Estimated unit cost (€)"
+            Width: =300
+            X: =52
+            Y: =288
+      - txtLineCost:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            BorderColor: =gblColorBorder
+            Default: |-
+              =If(IsBlank(locLine) || cmbLineItem.Selected.number <> locLine.'Item No.',
+                  Text(cmbLineItem.Selected.unitCost),
+                  Text(locLine.'Est. Unit Cost'))
+            Font: =Font.'Segoe UI'
+            Format: =TextFormat.Number
+            Height: =44
+            HoverBorderColor: =gblColorPrimary
+            Size: =13
+            Width: =200
+            X: =52
+            Y: =314
+      - lblLineCostHint:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorMuted
+            Font: =Font.'Segoe UI'
+            Height: =44
+            Size: =11
+            Text: ="Pre-filled with the item's unit cost; change it if you have a quote."
+            Width: =420
+            X: =264
+            Y: =314
+      - lblLineAmountPreview:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorPrimary
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =40
+            Size: =16
+            Text: |-
+              ="Line amount: " & Text(Coalesce(Value(txtLineQuantity.Text), 0) * Coalesce(Value(txtLineCost.Text), 0), "#,##0.00") & " €"
+            Width: =640
+            X: =52
+            Y: =380
+      - btnLineSave:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =gblColorPrimary
+            Color: =RGBA(255, 255, 255, 1)
+            Fill: =gblColorPrimary
+            Font: =Font.'Segoe UI'
+            Height: =48
+            HoverFill: =ColorFade(gblColorPrimary, -20%)
+            OnSelect: |-
+              =If(IsBlank(cmbLineItem.Selected) || Coalesce(Value(txtLineQuantity.Text), 0) <= 0,
+                  Notify("Choose an item and enter a quantity greater than 0.", NotificationType.Warning),
+                  If(IsBlank(locLine),
+                      Patch('purchaseRequestLines (erpigl5/purchaseRequest/v1.0)', Defaults('purchaseRequestLines (erpigl5/purchaseRequest/v1.0)'),
+                          {'Document No.': locRequest.'No.', 'Item No.': cmbLineItem.Selected.number,
+                           Quantity: Value(txtLineQuantity.Text),
+                           'Est. Unit Cost': Coalesce(Value(txtLineCost.Text), cmbLineItem.Selected.unitCost)}),
+                      Patch('purchaseRequestLines (erpigl5/purchaseRequest/v1.0)',
+                          LookUp('purchaseRequestLines (erpigl5/purchaseRequest/v1.0)', 'Document No.' = locRequest.'No.' && 'Line No.' = locLine.'Line No.'),
+                          {'Item No.': cmbLineItem.Selected.number,
+                           Quantity: Value(txtLineQuantity.Text),
+                           'Est. Unit Cost': Coalesce(Value(txtLineCost.Text), cmbLineItem.Selected.unitCost)}));
+                  If(IsEmpty(Errors('purchaseRequestLines (erpigl5/purchaseRequest/v1.0)')),
+                      Notify("Line saved.", NotificationType.Success);
+                      Navigate(scrRequestEdit, ScreenTransition.None, {locRequest: locRequest}),
+                      Notify(First(Errors('purchaseRequestLines (erpigl5/purchaseRequest/v1.0)')).Message, NotificationType.Error)))
+            RadiusBottomLeft: =6
+            RadiusBottomRight: =6
+            RadiusTopLeft: =6
+            RadiusTopRight: =6
+            Size: =14
+            Text: ="Save line"
+            Width: =180
+            X: =52
+            Y: =496
+      - btnLineCancel:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =gblColorBorder
+            Color: =gblColorMuted
+            Fill: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            Height: =48
+            HoverFill: =gblColorBg
+            OnSelect: |-
+              =Navigate(scrRequestEdit, ScreenTransition.None, {locRequest: locRequest})
+            RadiusBottomLeft: =6
+            RadiusBottomRight: =6
+            RadiusTopLeft: =6
+            RadiusTopRight: =6
+            Size: =14
+            Text: ="Cancel"
+            Width: =140
+            X: =248
+            Y: =496
+      - btnLineDelete:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =gblColorDanger
+            Color: =gblColorDanger
+            Fill: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            Height: =48
+            HoverFill: =ColorFade(gblColorDanger, 88%)
+            OnSelect: |-
+              =UpdateContext({locConfirmLineDelete: true})
+            RadiusBottomLeft: =6
+            RadiusBottomRight: =6
+            RadiusTopLeft: =6
+            RadiusTopRight: =6
+            Size: =14
+            Text: ="Delete line"
+            Visible: =!IsBlank(locLine) && !locConfirmLineDelete
+            Width: =160
+            X: =532
+            Y: =496
+      - btnLineConfirmDelete:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =gblColorDanger
+            Color: =RGBA(255, 255, 255, 1)
+            Fill: =gblColorDanger
+            Font: =Font.'Segoe UI'
+            Height: =48
+            HoverFill: =ColorFade(gblColorDanger, -20%)
+            OnSelect: |-
+              =Remove('purchaseRequestLines (erpigl5/purchaseRequest/v1.0)',
+                  LookUp('purchaseRequestLines (erpigl5/purchaseRequest/v1.0)', 'Document No.' = locRequest.'No.' && 'Line No.' = locLine.'Line No.'));
+              If(IsEmpty(Errors('purchaseRequestLines (erpigl5/purchaseRequest/v1.0)')),
+                  Notify("Line deleted.", NotificationType.Success);
+                  Navigate(scrRequestEdit, ScreenTransition.None, {locRequest: locRequest}),
+                  Notify(First(Errors('purchaseRequestLines (erpigl5/purchaseRequest/v1.0)')).Message, NotificationType.Error))
+            RadiusBottomLeft: =6
+            RadiusBottomRight: =6
+            RadiusTopLeft: =6
+            RadiusTopRight: =6
+            Size: =14
+            Text: ="Confirm delete"
+            Visible: =!IsBlank(locLine) && locConfirmLineDelete
+            Width: =160
+            X: =532
+            Y: =496
+      - recLineItemCard:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =gblColorBorder
+            BorderThickness: =1
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =220
+            Visible: =!IsBlank(cmbLineItem.Selected)
+            Width: =Parent.Width - 752 - 32
+            X: =752
+            Y: =88
+      - lblLineItemCardTitle:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorMuted
+            Font: =Font.'Segoe UI'
+            Height: =26
+            Size: =12
+            Text: ="Item details"
+            Visible: =!IsBlank(cmbLineItem.Selected)
+            Width: =500
+            X: =772
+            Y: =100
+      - lblLineItemCardName:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorInk
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =40
+            Size: =16
+            Text: =cmbLineItem.Selected.number & "  ·  " & cmbLineItem.Selected.displayName
+            Visible: =!IsBlank(cmbLineItem.Selected)
+            Width: =540
+            X: =772
+            Y: =128
+      - lblLineItemCardStock:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorInk
+            Font: =Font.'Segoe UI'
+            Height: =30
+            Size: =13
+            Text: |-
+              ="In stock: " & cmbLineItem.Selected.inventory & " " & cmbLineItem.Selected.baseUnitOfMeasureCode
+            Visible: =!IsBlank(cmbLineItem.Selected)
+            Width: =540
+            X: =772
+            Y: =176
+      - lblLineItemCardCost:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorInk
+            Font: =Font.'Segoe UI'
+            Height: =30
+            Size: =13
+            Text: |-
+              ="Unit cost: " & Text(cmbLineItem.Selected.unitCost, "#,##0.00") & " €"
+            Visible: =!IsBlank(cmbLineItem.Selected)
+            Width: =540
+            X: =772
+            Y: =208
+      - lblLineItemCardNote:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorMuted
+            Font: =Font.'Segoe UI'
+            Height: =50
+            Size: =11
+            Text: ="Business Central fills in the description and unit of measure from the item when the line is saved."
+            Visible: =!IsBlank(cmbLineItem.Selected)
+            Width: =540
+            X: =772
+            Y: =248

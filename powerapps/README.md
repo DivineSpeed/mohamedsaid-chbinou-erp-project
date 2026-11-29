@@ -1,4 +1,4 @@
-# Power Apps: Purchase Requests (canvas app, tablet)
+# Power Apps: Purchase Requests (canvas app)
 
 | File | What it is |
 |---|---|
@@ -16,8 +16,4 @@ The app runs in the service account's Power Platform developer environment and i
 ## Import
 - **Whole app:** make.powerapps.com → Apps → Import canvas app → `PurchaseRequests.msapp`, then add the connections above.
 - **One screen:** open the `.pa.yaml` file, copy its content, then in Studio's Tree view right-click → Paste. Delete the existing screen with the same name first.
-
-## Conventions
-- Controls are prefixed by type and screen: `scr` screen, `lbl` label, `btn` button, `gal` gallery, `con` container, `rec` rectangle, `ico` icon, `txt` text input, `dd` dropdown (e.g. `lblHomeTitle`, `galReqList`).
-- Variables: `gbl…` global (`Set`), `loc…` screen context (`UpdateContext` / `Navigate`), `col…` collections.
-- Business rules are not duplicated in the app: Business Central checks every change (status, ownership, visibility by role).
+- **After pasting a screen with a combo box** (`cmbLineItem`, `cmbPurchVendor`): select it → Fields → Edit → Layout **Double**, Primary text **No.**, Secondary text **Display Name**. This display setting is not part of the screen code, and without it the list shows empty rows.
