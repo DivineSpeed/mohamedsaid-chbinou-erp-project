@@ -4,7 +4,8 @@ Screens:
       Fill: =gblColorBg
       LoadingSpinnerColor: =gblColorPrimary
       OnVisible: |-
-        =ClearCollect(colRequests, 'purchaseRequests (erpigl5/purchaseRequest/v1.0)');
+        =Refresh('purchaseRequests (erpigl5/purchaseRequest/v1.0)');
+        ClearCollect(colRequests, 'purchaseRequests (erpigl5/purchaseRequest/v1.0)');
         ClearCollect(colPurchApproved, Sort(Filter(colRequests, Status = "Approved"), 'No.', SortOrder.Ascending));
         ClearCollect(colPurchOrdered, Sort(Filter(colRequests, Status in ["Ordered", "Closed"]), 'No.', SortOrder.Descending));
         UpdateContext({locSelected: First(colPurchApproved)})
@@ -243,9 +244,17 @@ Screens:
                   Patch('purchaseRequests (erpigl5/purchaseRequest/v1.0)',
                       LookUp('purchaseRequests (erpigl5/purchaseRequest/v1.0)', 'No.' = locSelected.'No.'),
                       {'Vendor No.': cmbPurchVendor.Selected.number});
-                  If(IsEmpty(Errors('purchaseRequests (erpigl5/purchaseRequest/v1.0)')),
-                      Notify("Vendor " & cmbPurchVendor.Selected.number & " saved on " & locSelected.'No.' & ". Creating the purchase order will be connected in Phase 5.", NotificationType.Information),
-                      Notify(First(Errors('purchaseRequests (erpigl5/purchaseRequest/v1.0)')).Message, NotificationType.Error)))
+                  If(!IsEmpty(Errors('purchaseRequests (erpigl5/purchaseRequest/v1.0)')),
+                      Notify(First(Errors('purchaseRequests (erpigl5/purchaseRequest/v1.0)')).Message, NotificationType.Error),
+                      UpdateContext({locFlow: 'PR-Runrequestaction'.Run(Text(locSelected.Id), "createPurchaseOrder")});
+                      If(locFlow.result = "OK",
+                          Notify("Purchase order " & locFlow.pono & " created for " & locSelected.'No.' & ".", NotificationType.Success);
+                          Refresh('purchaseRequests (erpigl5/purchaseRequest/v1.0)');
+                          ClearCollect(colRequests, 'purchaseRequests (erpigl5/purchaseRequest/v1.0)');
+                          ClearCollect(colPurchApproved, Sort(Filter(colRequests, Status = "Approved"), 'No.', SortOrder.Ascending));
+                          ClearCollect(colPurchOrdered, Sort(Filter(colRequests, Status in ["Ordered", "Closed"]), 'No.', SortOrder.Descending));
+                          UpdateContext({locSelected: First(colPurchApproved)}),
+                          Notify(locFlow.message, NotificationType.Error))))
             RadiusBottomLeft: =6
             RadiusBottomRight: =6
             RadiusTopLeft: =6

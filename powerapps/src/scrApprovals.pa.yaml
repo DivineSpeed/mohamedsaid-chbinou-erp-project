@@ -4,7 +4,8 @@ Screens:
       Fill: =gblColorBg
       LoadingSpinnerColor: =gblColorPrimary
       OnVisible: |-
-        =ClearCollect(colRequests, 'purchaseRequests (erpigl5/purchaseRequest/v1.0)');
+        =Refresh('purchaseRequests (erpigl5/purchaseRequest/v1.0)');
+        ClearCollect(colRequests, 'purchaseRequests (erpigl5/purchaseRequest/v1.0)');
         ClearCollect(colApprQueue,
             Sort(
                 Filter(colRequests,
