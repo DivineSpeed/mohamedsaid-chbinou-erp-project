@@ -6,7 +6,7 @@ Screens:
       OnVisible: |-
         =If(IsBlank(gblUserSetup),
             Set(gblUserSetup, LookUp('prUserSetups (erpigl5/purchaseRequest/v1.0)', Email = gblUserEmail));
-            Set(gblRole, If(IsBlank(gblUserSetup), "", Text(gblUserSetup.Role)));
+            Set(gblRole, If(IsBlank(gblUserSetup), "", Substitute(Text(gblUserSetup.Role), "_x0020_", " ")));
             Set(gblDepartment, gblUserSetup.'Department Code'));
         ClearCollect(colRequests, 'purchaseRequests (erpigl5/purchaseRequest/v1.0)')
     Children:
@@ -102,7 +102,7 @@ Screens:
                   "Manager", CountRows(Filter(colRequests, 'Current Approver Email' = gblUserEmail)),
                   "Finance Director", CountRows(Filter(colRequests, 'Current Approver Email' = gblUserEmail)),
                   "Buyer", CountRows(Filter(colRequests, Status = "Approved")),
-                  "Admin", CountRows(Filter(colRequests, Status in ["Submitted", "Pending Finance"])),
+                  "Admin", CountRows(Filter(colRequests, Status in ["Submitted", "Pending_x0020_Finance"])),
                   0)
             Visible: =gblRole <> ""
             Width: =360
@@ -148,9 +148,9 @@ Screens:
             Size: =36
             Text: |-
               =Switch(gblRole,
-                  "Requester", CountRows(Filter(colRequests, Status in ["Submitted", "Pending Finance"])),
-                  "Manager", CountRows(Filter(colRequests, Status in ["Submitted", "Pending Finance"])),
-                  "Finance Director", CountRows(Filter(colRequests, Status in ["Submitted", "Pending Finance"])),
+                  "Requester", CountRows(Filter(colRequests, Status in ["Submitted", "Pending_x0020_Finance"])),
+                  "Manager", CountRows(Filter(colRequests, Status in ["Submitted", "Pending_x0020_Finance"])),
+                  "Finance Director", CountRows(Filter(colRequests, Status in ["Submitted", "Pending_x0020_Finance"])),
                   "Buyer", CountRows(Filter(colRequests, Status = "Ordered")),
                   "Admin", CountRows(Filter(colRequests, Status = "Approved")),
                   0)
@@ -201,7 +201,7 @@ Screens:
                   "Requester", CountRows(Filter(colRequests, Status = "Rejected")),
                   "Manager", CountRows(Filter(colRequests, Status = "Approved")),
                   "Finance Director", CountRows(Filter(colRequests, Status = "Approved")),
-                  "Buyer", CountRows(Filter(colRequests, Status in ["Submitted", "Pending Finance"])),
+                  "Buyer", CountRows(Filter(colRequests, Status in ["Submitted", "Pending_x0020_Finance"])),
                   "Admin", CountRows(Filter(colRequests, Status = "Ordered")),
                   0)
             Visible: =gblRole <> ""
@@ -247,7 +247,7 @@ Screens:
             Height: =44
             Size: =22
             Text: |-
-              =Text(Coalesce(Sum(Filter(colRequests, Status in ["Submitted", "Pending Finance"]), 'Total Amount'), 0), "#,##0.00") & " €"
+              =Text(Coalesce(Sum(Filter(colRequests, Status in ["Submitted", "Pending_x0020_Finance"]), 'Total Amount'), 0), "#,##0.00") & " €"
             Visible: =gblRole <> ""
             Width: =360
             X: =recHomeValue1.X + 24
@@ -347,8 +347,7 @@ Screens:
             Font: =Font.'Segoe UI'
             Height: =56
             HoverFill: =ColorFade(gblColorPrimary, -20%)
-            OnSelect: |-
-              =Navigate(scrRequests, ScreenTransition.None, {locStatusFilter: "All"})
+            OnSelect: =Navigate(scrRequests, ScreenTransition.None)
             RadiusBottomLeft: =6
             RadiusBottomRight: =6
             RadiusTopLeft: =6

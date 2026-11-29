@@ -1,9 +1,10 @@
 // App.OnStart (typed in Studio: select App in the Tree view, property OnStart). Not pasteable as YAML.
 // Who is signed in, and their role and department from Business Central (PR User Setup).
 // The prUserSetups API returns only the caller's own row for non-admin users.
+// BC sends enum names with spaces encoded ("Finance_x0020_Director"), hence the Substitute.
 Set(gblUserEmail, Lower(User().Email));
 Set(gblUserSetup, LookUp('prUserSetups (erpigl5/purchaseRequest/v1.0)', Email = gblUserEmail));
-Set(gblRole, If(IsBlank(gblUserSetup), "", Text(gblUserSetup.Role)));
+Set(gblRole, If(IsBlank(gblUserSetup), "", Substitute(Text(gblUserSetup.Role), "_x0020_", " ")));
 Set(gblDepartment, gblUserSetup.'Department Code');
 
 // Theme (same palette as the diagrams and reports)

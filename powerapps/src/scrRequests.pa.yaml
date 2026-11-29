@@ -83,7 +83,7 @@ Screens:
             BorderColor: =gblColorBorder
             ChevronBackground: =gblColorPrimary
             ChevronFill: =RGBA(255, 255, 255, 1)
-            Default: =Coalesce(locStatusFilter, "All")
+            Default: ="All"
             Font: =Font.'Segoe UI'
             Height: =44
             Items: =["All", "Draft", "Submitted", "Pending Finance", "Approved", "Rejected", "Ordered", "Closed"]
@@ -183,7 +183,7 @@ Screens:
             Items: |-
               =Sort(
                   Filter(colRequests,
-                      (ddReqStatus.Selected.Value = "All" || Status = ddReqStatus.Selected.Value) &&
+                      (ddReqStatus.Selected.Value = "All" || Substitute(Text(Status), "_x0020_", " ") = ddReqStatus.Selected.Value) &&
                       (IsBlank(txtReqSearch.Text) || txtReqSearch.Text in 'No.' || txtReqSearch.Text in Description)),
                   'No.', SortOrder.Descending)
             OnSelect: |-
@@ -239,7 +239,7 @@ Screens:
                     =Switch(ThisItem.Status,
                         "Draft", gblColorMuted,
                         "Submitted", gblColorWarning,
-                        "Pending Finance", gblColorWarning,
+                        "Pending_x0020_Finance", gblColorWarning,
                         "Approved", gblColorSuccess,
                         "Rejected", gblColorDanger,
                         "Ordered", gblColorPrimary,
@@ -250,7 +250,7 @@ Screens:
                   Height: =30
                   OnSelect: =Select(Parent)
                   Size: =11
-                  Text: =ThisItem.Status
+                  Text: =Substitute(Text(ThisItem.Status), "_x0020_", " ")
                   Width: =150
                   X: =848
                   Y: =(Parent.TemplateHeight - Self.Height) / 2
