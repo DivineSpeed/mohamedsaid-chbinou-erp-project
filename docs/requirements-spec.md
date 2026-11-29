@@ -104,7 +104,7 @@ See [Figure 1: use cases](diagrams/01-use-cases.svg).
 | BR-05 | A rejection at either level sets the status to **Rejected**; the requester may reopen the request (back to Draft). |
 | BR-06 | Only an **Approved** request can be converted into a purchase order, and a vendor must be chosen. |
 | BR-07 | Posting the receipt of the linked purchase order sets the request to **Closed**. |
-| BR-08 | Visibility: a requester sees only their own requests; a manager sees the requests of their department; the finance director, buyer and administrator see all requests. |
+| BR-08 | Visibility: a requester sees only their own requests; a manager sees the requests of their department; the finance director and buyer see all requests; the administrator sees all requests. A draft is visible only to its requester and the administrator: the others see a request once it has been submitted. |
 | BR-09 | A request is overdue when it has been waiting for a decision longer than the reminder delay (setup value, 2 days). |
 | BR-10 | Approval history entries are never modified or deleted. |
 

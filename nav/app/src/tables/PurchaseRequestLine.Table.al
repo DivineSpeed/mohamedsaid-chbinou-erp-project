@@ -87,6 +87,13 @@ table 50103 "Purchase Request Line"
             FieldClass = FlowField;
             CalcFormula = lookup("Purchase Request Header"."Department Code" where("No." = field("Document No.")));
         }
+        field(22; "Request Status"; Enum "PR Status")
+        {
+            Caption = 'Request Status';
+            Editable = false;
+            FieldClass = FlowField;
+            CalcFormula = lookup("Purchase Request Header".Status where("No." = field("Document No.")));
+        }
     }
 
     keys
