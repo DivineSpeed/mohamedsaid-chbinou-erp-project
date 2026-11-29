@@ -44,14 +44,17 @@ page 50121 "PR API Purchase Request Lines"
     var
         RequesterEmailFilter: Text[80];
         DepartmentFilter: Code[20];
+        HideDrafts: Boolean;
     begin
-        if not PRManagement.GetVisibilityFilter(RequesterEmailFilter, DepartmentFilter) then
+        if not PRManagement.GetVisibilityFilter(RequesterEmailFilter, DepartmentFilter, HideDrafts) then
             exit;
         Rec.FilterGroup(2);
         if RequesterEmailFilter <> '' then
             Rec.SetRange("Request Requester Email", RequesterEmailFilter);
         if DepartmentFilter <> '' then
             Rec.SetRange("Request Department Code", DepartmentFilter);
+        if HideDrafts then
+            Rec.SetFilter("Request Status", '<>%1', Enum::"PR Status"::Draft);
         Rec.FilterGroup(0);
     end;
 

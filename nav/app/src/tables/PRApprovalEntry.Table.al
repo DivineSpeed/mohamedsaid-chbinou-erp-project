@@ -61,6 +61,13 @@ table 50104 "PR Approval Entry"
             FieldClass = FlowField;
             CalcFormula = lookup("Purchase Request Header"."Department Code" where("No." = field("Request No.")));
         }
+        field(22; "Request Status"; Enum "PR Status")
+        {
+            Caption = 'Request Status';
+            Editable = false;
+            FieldClass = FlowField;
+            CalcFormula = lookup("Purchase Request Header".Status where("No." = field("Request No.")));
+        }
     }
 
     keys
