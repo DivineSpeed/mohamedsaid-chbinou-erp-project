@@ -213,7 +213,14 @@ Screens:
             Font: =Font.'Segoe UI'
             Height: =44
             HoverFill: =ColorFade(gblColorPrimary, -20%)
-            OnSelect: =Notify("Submit starts the approval flow. It will be connected in Phase 5.", NotificationType.Information)
+            OnSelect: |-
+              =UpdateContext({locFlow: 'PR-Approval'.Run(Text(locRequest.Id))});
+              If(locFlow.result = "OK",
+                  Refresh('purchaseRequests (erpigl5/purchaseRequest/v1.0)');
+                  UpdateContext({locRequest: LookUp('purchaseRequests (erpigl5/purchaseRequest/v1.0)', 'No.' = locRequest.'No.')});
+                  ClearCollect(colDetHistory, Sort(Filter('prApprovalEntries (erpigl5/purchaseRequest/v1.0)', 'Request No.' = locRequest.'No.'), 'Entry No.', SortOrder.Ascending));
+                  Notify(locFlow.message, NotificationType.Success),
+                  Notify(locFlow.message, NotificationType.Error))
             RadiusBottomLeft: =6
             RadiusBottomRight: =6
             RadiusTopLeft: =6
@@ -279,7 +286,13 @@ Screens:
             Font: =Font.'Segoe UI'
             Height: =44
             HoverFill: =ColorFade(gblColorPrimary, -20%)
-            OnSelect: =Notify("Revise puts the request back to Draft. It will be connected in Phase 5.", NotificationType.Information)
+            OnSelect: |-
+              =UpdateContext({locFlow: 'PR-Runrequestaction'.Run(Text(locRequest.Id), "reopen")});
+              If(locFlow.result = "OK",
+                  Refresh('purchaseRequests (erpigl5/purchaseRequest/v1.0)');
+                  UpdateContext({locRequest: LookUp('purchaseRequests (erpigl5/purchaseRequest/v1.0)', 'No.' = locRequest.'No.')});
+                  Notify(locRequest.'No.' & " is back to Draft. Edit it and submit it again.", NotificationType.Success),
+                  Notify(locFlow.message, NotificationType.Error))
             RadiusBottomLeft: =6
             RadiusBottomRight: =6
             RadiusTopLeft: =6
