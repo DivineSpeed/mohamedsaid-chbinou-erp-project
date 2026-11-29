@@ -1,0 +1,382 @@
+Screens:
+  scrPurchasing:
+    Properties:
+      Fill: =gblColorBg
+      LoadingSpinnerColor: =gblColorPrimary
+      OnVisible: |-
+        =ClearCollect(colRequests, 'purchaseRequests (erpigl5/purchaseRequest/v1.0)');
+        ClearCollect(colPurchApproved, Sort(Filter(colRequests, Status = "Approved"), 'No.', SortOrder.Ascending));
+        ClearCollect(colPurchOrdered, Sort(Filter(colRequests, Status in ["Ordered", "Closed"]), 'No.', SortOrder.Descending));
+        UpdateContext({locSelected: First(colPurchApproved)})
+    Children:
+      - recPurchHeader:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =gblColorPrimary
+            Height: =72
+            Width: =Parent.Width
+            X: =0
+            Y: =0
+      - icoPurchBack:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            AccessibleLabel: ="Back to home"
+            Color: =RGBA(255, 255, 255, 1)
+            Height: =72
+            Icon: =Icon.ArrowLeft
+            OnSelect: =Navigate(scrHome, ScreenTransition.None)
+            PaddingBottom: =22
+            PaddingLeft: =22
+            PaddingRight: =22
+            PaddingTop: =22
+            Tooltip: ="Back to home"
+            Width: =72
+            X: =8
+            Y: =0
+      - lblPurchTitle:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =72
+            Size: =22
+            Text: ="Purchasing"
+            Width: =700
+            X: =84
+            Y: =0
+      - conPurchApproved:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            BorderColor: =gblColorBorder
+            BorderThickness: =1
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =Parent.Height - Self.Y - 24
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =0
+            Width: =600
+            X: =32
+            Y: =88
+          Children:
+            - lblPurchApprovedTitle:
+                Control: Label@2.5.1
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  Color: =gblColorInk
+                  FillPortions: =0
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =44
+                  LayoutMinHeight: =44
+                  PaddingLeft: =12
+                  Size: =15
+                  Text: ="Approved, to order (" & CountRows(colPurchApproved) & ")"
+            - lblPurchApprovedEmpty:
+                Control: Label@2.5.1
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  Color: =gblColorMuted
+                  FillPortions: =0
+                  Font: =Font.'Segoe UI'
+                  Height: =36
+                  LayoutMinHeight: =36
+                  PaddingLeft: =12
+                  Size: =12
+                  Text: ="No approved request is waiting for an order."
+                  Visible: =IsEmpty(colPurchApproved)
+            - galPurchApproved:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  BorderThickness: =0
+                  FillPortions: =1
+                  Items: =colPurchApproved
+                  LayoutMinHeight: =100
+                  OnSelect: |-
+                    =UpdateContext({locSelected: ThisItem})
+                  TemplateFill: =If(ThisItem.'No.' = locSelected.'No.', gblColorPrimaryLight, RGBA(255, 255, 255, 1))
+                  TemplatePadding: =0
+                  TemplateSize: =68
+                Children:
+                  - lblPurchRowTitle:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =gblColorInk
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =28
+                        OnSelect: =Select(Parent)
+                        Size: =13
+                        Text: =ThisItem.'No.' & "  ·  " & ThisItem.Description
+                        Width: =420
+                        X: =12
+                        Y: =8
+                  - lblPurchRowWho:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =gblColorMuted
+                        Font: =Font.'Segoe UI'
+                        Height: =24
+                        OnSelect: =Select(Parent)
+                        Size: =11
+                        Text: =Coalesce(ThisItem.'Requester Name', ThisItem.'Requester Email') & " · " & ThisItem.'Department Code'
+                        Width: =420
+                        X: =12
+                        Y: =36
+                  - lblPurchRowAmount:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        Color: =gblColorInk
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =Parent.TemplateHeight
+                        OnSelect: =Select(Parent)
+                        Size: =13
+                        Text: =Text(ThisItem.'Total Amount', "#,##0.00") & " €"
+                        Width: =140
+                        X: =Parent.TemplateWidth - Self.Width - 12
+                        Y: =0
+                  - recPurchRowSeparator:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =gblColorBorder
+                        Height: =1
+                        OnSelect: =Select(Parent)
+                        Width: =Parent.TemplateWidth
+                        X: =0
+                        Y: =Parent.TemplateHeight - 1
+      - recPurchOrderCard:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =gblColorBorder
+            BorderThickness: =1
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =300
+            Width: =Parent.Width - 652 - 32
+            X: =652
+            Y: =88
+      - lblPurchSelEmpty:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorMuted
+            Font: =Font.'Segoe UI'
+            Height: =60
+            Size: =13
+            Text: ="Select an approved request on the left to order it."
+            Visible: =IsBlank(locSelected)
+            Width: =600
+            X: =672
+            Y: =100
+      - lblPurchSelTitle:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorInk
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =36
+            Size: =16
+            Text: =locSelected.'No.' & "  ·  " & locSelected.Description
+            Visible: =!IsBlank(locSelected)
+            Width: =640
+            X: =672
+            Y: =100
+      - lblPurchSelInfo:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorMuted
+            Font: =Font.'Segoe UI'
+            Height: =28
+            Size: =12
+            Text: |-
+              =Coalesce(locSelected.'Requester Name', locSelected.'Requester Email') & " · " & locSelected.'Department Code' & " · total " & Text(locSelected.'Total Amount', "#,##0.00") & " €"
+            Visible: =!IsBlank(locSelected)
+            Width: =640
+            X: =672
+            Y: =136
+      - lblPurchVendorCaption:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorMuted
+            Font: =Font.'Segoe UI'
+            Height: =26
+            Size: =12
+            Text: ="Vendor *"
+            Visible: =!IsBlank(locSelected)
+            Width: =400
+            X: =672
+            Y: =180
+      - cmbPurchVendor:
+          Control: Classic/ComboBox@2.4.0
+          Properties:
+            BorderColor: =gblColorBorder
+            ChevronBackground: =gblColorPrimary
+            ChevronFill: =RGBA(255, 255, 255, 1)
+            DefaultSelectedItems: =Filter('vendors (v2.0)', number = locSelected.'Vendor No.')
+            DisplayFields: =["number", "displayName"]
+            Font: =Font.'Segoe UI'
+            Height: =44
+            InputTextPlaceholder: ="Search a vendor by number or name"
+            Items: ='vendors (v2.0)'
+            SearchFields: =["number", "displayName"]
+            SelectionFill: =gblColorPrimary
+            SelectMultiple: =false
+            Size: =13
+            Visible: =!IsBlank(locSelected)
+            Width: =500
+            X: =672
+            Y: =206
+      - btnPurchCreatePO:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =gblColorPrimary
+            Color: =RGBA(255, 255, 255, 1)
+            Fill: =gblColorPrimary
+            Font: =Font.'Segoe UI'
+            Height: =48
+            HoverFill: =ColorFade(gblColorPrimary, -20%)
+            OnSelect: |-
+              =If(IsBlank(cmbPurchVendor.Selected),
+                  Notify("Choose a vendor first.", NotificationType.Warning),
+                  Patch('purchaseRequests (erpigl5/purchaseRequest/v1.0)',
+                      LookUp('purchaseRequests (erpigl5/purchaseRequest/v1.0)', 'No.' = locSelected.'No.'),
+                      {'Vendor No.': cmbPurchVendor.Selected.number});
+                  If(IsEmpty(Errors('purchaseRequests (erpigl5/purchaseRequest/v1.0)')),
+                      Notify("Vendor " & cmbPurchVendor.Selected.number & " saved on " & locSelected.'No.' & ". Creating the purchase order will be connected in Phase 5.", NotificationType.Information),
+                      Notify(First(Errors('purchaseRequests (erpigl5/purchaseRequest/v1.0)')).Message, NotificationType.Error)))
+            RadiusBottomLeft: =6
+            RadiusBottomRight: =6
+            RadiusTopLeft: =6
+            RadiusTopRight: =6
+            Size: =14
+            Text: ="Create purchase order"
+            Visible: =!IsBlank(locSelected)
+            Width: =240
+            X: =672
+            Y: =272
+      - btnPurchOpenRequest:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =gblColorPrimary
+            Color: =gblColorPrimary
+            Fill: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            Height: =48
+            HoverFill: =gblColorPrimaryLight
+            OnSelect: |-
+              =Navigate(scrRequestDetail, ScreenTransition.None, {locRequest: locSelected})
+            RadiusBottomLeft: =6
+            RadiusBottomRight: =6
+            RadiusTopLeft: =6
+            RadiusTopRight: =6
+            Size: =14
+            Text: ="Open request"
+            Visible: =!IsBlank(locSelected)
+            Width: =180
+            X: =928
+            Y: =272
+      - conPurchOrdered:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            BorderColor: =gblColorBorder
+            BorderThickness: =1
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =Parent.Height - Self.Y - 24
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =0
+            Width: =Parent.Width - Self.X - 32
+            X: =652
+            Y: =404
+          Children:
+            - lblPurchOrderedTitle:
+                Control: Label@2.5.1
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  Color: =gblColorInk
+                  FillPortions: =0
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =44
+                  LayoutMinHeight: =44
+                  PaddingLeft: =12
+                  Size: =15
+                  Text: ="Ordered (" & CountRows(colPurchOrdered) & ")"
+            - lblPurchOrderedEmpty:
+                Control: Label@2.5.1
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  Color: =gblColorMuted
+                  FillPortions: =0
+                  Font: =Font.'Segoe UI'
+                  Height: =36
+                  LayoutMinHeight: =36
+                  PaddingLeft: =12
+                  Size: =12
+                  Text: ="No request has been ordered yet."
+                  Visible: =IsEmpty(colPurchOrdered)
+            - galPurchOrdered:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  BorderThickness: =0
+                  FillPortions: =1
+                  Items: =colPurchOrdered
+                  LayoutMinHeight: =80
+                  OnSelect: |-
+                    =Navigate(scrRequestDetail, ScreenTransition.None, {locRequest: ThisItem})
+                  TemplatePadding: =0
+                  TemplateSize: =60
+                Children:
+                  - lblPurchOrdTitle:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =gblColorInk
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =26
+                        OnSelect: =Select(Parent)
+                        Size: =12
+                        Text: =ThisItem.'No.' & "  ·  " & ThisItem.Description
+                        Width: =460
+                        X: =12
+                        Y: =6
+                  - lblPurchOrdInfo:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =gblColorMuted
+                        Font: =Font.'Segoe UI'
+                        Height: =24
+                        OnSelect: =Select(Parent)
+                        Size: =11
+                        Text: ="Purchase order " & ThisItem.'Purchase Order No.' & " · vendor " & ThisItem.'Vendor No.'
+                        Width: =460
+                        X: =12
+                        Y: =32
+                  - lblPurchOrdStatus:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        Color: =If(ThisItem.Status = "Closed", gblColorInk, gblColorPrimary)
+                        Fill: =ColorFade(Self.Color, 88%)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =28
+                        OnSelect: =Select(Parent)
+                        Size: =11
+                        Text: =If(ThisItem.Status = "Closed", "Received", "Ordered")
+                        Width: =110
+                        X: =Parent.TemplateWidth - Self.Width - 12
+                        Y: =(Parent.TemplateHeight - Self.Height) / 2
+                  - recPurchOrdSeparator:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =gblColorBorder
+                        Height: =1
+                        OnSelect: =Select(Parent)
+                        Width: =Parent.TemplateWidth
+                        X: =0
+                        Y: =Parent.TemplateHeight - 1

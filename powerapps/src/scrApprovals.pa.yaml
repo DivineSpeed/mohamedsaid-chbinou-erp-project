@@ -1,0 +1,339 @@
+Screens:
+  scrApprovals:
+    Properties:
+      Fill: =gblColorBg
+      LoadingSpinnerColor: =gblColorPrimary
+      OnVisible: |-
+        =ClearCollect(colRequests, 'purchaseRequests (erpigl5/purchaseRequest/v1.0)');
+        ClearCollect(colApprQueue,
+            Sort(
+                Filter(colRequests,
+                    Status in ["Submitted", "Pending_x0020_Finance"] &&
+                    (gblRole = "Admin" || 'Current Approver Email' = gblUserEmail)),
+                'Submitted At', SortOrder.Ascending));
+        ClearCollect(colMyDecisions,
+            FirstN(
+                Sort(
+                    Filter('prApprovalEntries (erpigl5/purchaseRequest/v1.0)', 'Approver Email' = gblUserEmail),
+                    'Decision Date-Time', SortOrder.Descending),
+                10))
+    Children:
+      - recApprHeader:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =gblColorPrimary
+            Height: =72
+            Width: =Parent.Width
+            X: =0
+            Y: =0
+      - icoApprBack:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            AccessibleLabel: ="Back to home"
+            Color: =RGBA(255, 255, 255, 1)
+            Height: =72
+            Icon: =Icon.ArrowLeft
+            OnSelect: =Navigate(scrHome, ScreenTransition.None)
+            PaddingBottom: =22
+            PaddingLeft: =22
+            PaddingRight: =22
+            PaddingTop: =22
+            Tooltip: ="Back to home"
+            Width: =72
+            X: =8
+            Y: =0
+      - lblApprTitle:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =72
+            Size: =22
+            Text: ="My approvals"
+            Width: =700
+            X: =84
+            Y: =0
+      - recApprBanner:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =gblColorPrimary
+            BorderThickness: =1
+            Fill: =gblColorPrimaryLight
+            Height: =64
+            Width: =Parent.Width - 64
+            X: =32
+            Y: =88
+      - lblApprBanner:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorInk
+            Font: =Font.'Segoe UI'
+            Height: =64
+            Size: =13
+            Text: ="You approve or reject in the approval email you receive (Approve / Reject buttons in Outlook). This screen shows what is waiting and what you decided."
+            Width: =Parent.Width - 64 - 280
+            X: =52
+            Y: =88
+      - btnApprOpenApprovals:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =gblColorPrimary
+            Color: =RGBA(255, 255, 255, 1)
+            Fill: =gblColorPrimary
+            Font: =Font.'Segoe UI'
+            Height: =40
+            HoverFill: =ColorFade(gblColorPrimary, -20%)
+            OnSelect: =Launch("https://outlook.office.com/mail/")
+            RadiusBottomLeft: =6
+            RadiusBottomRight: =6
+            RadiusTopLeft: =6
+            RadiusTopRight: =6
+            Size: =13
+            Text: ="Open Outlook"
+            Width: =220
+            X: =Parent.Width - Self.Width - 52
+            Y: =100
+      - conApprBody:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Height: =Parent.Height - Self.Y - 24
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutGap: =20
+            Width: =Parent.Width - 64
+            X: =32
+            Y: =168
+          Children:
+            - conApprQueue:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  BorderColor: =gblColorBorder
+                  BorderThickness: =1
+                  Fill: =RGBA(255, 255, 255, 1)
+                  FillPortions: =2
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =0
+                  LayoutMinWidth: =400
+                Children:
+                  - lblApprQueueTitle:
+                      Control: Label@2.5.1
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Color: =gblColorInk
+                        FillPortions: =0
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =44
+                        LayoutMinHeight: =44
+                        PaddingLeft: =12
+                        Size: =15
+                        Text: |-
+                          =If(gblRole = "Admin", "All requests waiting for a decision (", "Waiting for your decision (") & CountRows(colApprQueue) & ")"
+                  - lblApprQueueEmpty:
+                      Control: Label@2.5.1
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Color: =gblColorMuted
+                        FillPortions: =0
+                        Font: =Font.'Segoe UI'
+                        Height: =36
+                        LayoutMinHeight: =36
+                        PaddingLeft: =12
+                        Size: =12
+                        Text: ="Nothing is waiting for your decision."
+                        Visible: =IsEmpty(colApprQueue)
+                  - galApprQueue:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Stretch
+                        BorderThickness: =0
+                        FillPortions: =1
+                        Items: =colApprQueue
+                        LayoutMinHeight: =100
+                        OnSelect: |-
+                          =Navigate(scrRequestDetail, ScreenTransition.None, {locRequest: ThisItem})
+                        TemplatePadding: =0
+                        TemplateSize: =76
+                      Children:
+                        - lblApprRowTitle:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =gblColorInk
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =28
+                              OnSelect: =Select(Parent)
+                              Size: =13
+                              Text: =ThisItem.'No.' & "  ·  " & ThisItem.Description
+                              Width: =Parent.TemplateWidth - 344
+                              X: =12
+                              Y: =10
+                        - lblApprRowWho:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =gblColorMuted
+                              Font: =Font.'Segoe UI'
+                              Height: =26
+                              OnSelect: =Select(Parent)
+                              Size: =11
+                              Text: |-
+                                =Coalesce(ThisItem.'Requester Name', ThisItem.'Requester Email') & " · " & ThisItem.'Department Code' & " · waiting since " & Text(ThisItem.'Submitted At', "dd/mm/yyyy hh:mm")
+                              Width: =Parent.TemplateWidth - 344
+                              X: =12
+                              Y: =40
+                        - lblApprRowLevel:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Center
+                              Color: =gblColorWarning
+                              Fill: =ColorFade(gblColorWarning, 88%)
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =26
+                              OnSelect: =Select(Parent)
+                              Size: =11
+                              Text: =If(ThisItem.Status = "Pending_x0020_Finance", "Level 2 · finance", "Level 1 · manager")
+                              Width: =130
+                              X: =Parent.TemplateWidth - 320
+                              Y: =12
+                        - lblApprRowReminder:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Center
+                              Color: =gblColorDanger
+                              Fill: =ColorFade(gblColorDanger, 88%)
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =26
+                              OnSelect: =Select(Parent)
+                              Size: =11
+                              Text: ="Overdue"
+                              Visible: =ThisItem.'Reminder Due'
+                              Width: =130
+                              X: =Parent.TemplateWidth - 320
+                              Y: =42
+                        - lblApprRowAmount:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Right
+                              Color: =gblColorInk
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =Parent.TemplateHeight
+                              OnSelect: =Select(Parent)
+                              Size: =14
+                              Text: =Text(ThisItem.'Total Amount', "#,##0.00") & " €"
+                              Width: =130
+                              X: =Parent.TemplateWidth - Self.Width - 44
+                              Y: =0
+                        - icoApprRowOpen:
+                            Control: Classic/Icon@2.5.0
+                            Properties:
+                              AccessibleLabel: ="Open request"
+                              Color: =gblColorMuted
+                              Height: =Parent.TemplateHeight
+                              Icon: =Icon.ChevronRight
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =26
+                              PaddingLeft: =12
+                              PaddingRight: =12
+                              PaddingTop: =26
+                              Width: =40
+                              X: =Parent.TemplateWidth - Self.Width
+                              Y: =0
+                        - recApprRowSeparator:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              Fill: =gblColorBorder
+                              Height: =1
+                              OnSelect: =Select(Parent)
+                              Width: =Parent.TemplateWidth
+                              X: =0
+                              Y: =Parent.TemplateHeight - 1
+            - conApprDecisions:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  BorderColor: =gblColorBorder
+                  BorderThickness: =1
+                  Fill: =RGBA(255, 255, 255, 1)
+                  FillPortions: =1
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =0
+                  LayoutMinWidth: =300
+                Children:
+                  - lblApprDecisionsTitle:
+                      Control: Label@2.5.1
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Color: =gblColorInk
+                        FillPortions: =0
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =44
+                        LayoutMinHeight: =44
+                        PaddingLeft: =12
+                        Size: =15
+                        Text: ="My recent decisions"
+                  - lblApprDecisionsEmpty:
+                      Control: Label@2.5.1
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Color: =gblColorMuted
+                        FillPortions: =0
+                        Font: =Font.'Segoe UI'
+                        Height: =36
+                        LayoutMinHeight: =36
+                        PaddingLeft: =12
+                        Size: =12
+                        Text: ="You have not decided on any request yet."
+                        Visible: =IsEmpty(colMyDecisions)
+                  - galApprDecisions:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Stretch
+                        BorderThickness: =0
+                        FillPortions: =1
+                        Items: =colMyDecisions
+                        LayoutMinHeight: =100
+                        TemplatePadding: =0
+                        TemplateSize: =64
+                      Children:
+                        - lblApprDecRequest:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =If(ThisItem.Decision = "Rejected", gblColorDanger, gblColorSuccess)
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =26
+                              Size: =12
+                              Text: =ThisItem.Decision & " · " & ThisItem.'Request No.' & " · level " & ThisItem.Level
+                              Width: =Parent.TemplateWidth - 24
+                              X: =12
+                              Y: =8
+                        - lblApprDecWhen:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =gblColorMuted
+                              Font: =Font.'Segoe UI'
+                              Height: =24
+                              Size: =11
+                              Text: |-
+                                =Text(ThisItem.'Decision Date-Time', "dd/mm/yyyy hh:mm") & If(IsBlank(ThisItem.Comment), "", " · " & ThisItem.Comment)
+                              Width: =Parent.TemplateWidth - 24
+                              X: =12
+                              Y: =34
+                        - recApprDecSeparator:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              Fill: =gblColorBorder
+                              Height: =1
+                              Width: =Parent.TemplateWidth
+                              X: =0
+                              Y: =Parent.TemplateHeight - 1

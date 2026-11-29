@@ -1,0 +1,483 @@
+Screens:
+  scrRequestEdit:
+    Properties:
+      Fill: =gblColorBg
+      LoadingSpinnerColor: =gblColorPrimary
+      OnVisible: |-
+        =If(IsBlank(locRequest),
+            Clear(colEditLines),
+            UpdateContext({locRequest: LookUp('purchaseRequests (erpigl5/purchaseRequest/v1.0)', 'No.' = locRequest.'No.')});
+            ClearCollect(colEditLines, Filter('purchaseRequestLines (erpigl5/purchaseRequest/v1.0)', 'Document No.' = locRequest.'No.')));
+        Reset(txtEditDescription);
+        Reset(txtEditJustification);
+        Reset(dpEditNeededBy)
+    Children:
+      - recEditHeader:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =gblColorPrimary
+            Height: =72
+            Width: =Parent.Width
+            X: =0
+            Y: =0
+      - icoEditBack:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            AccessibleLabel: ="Back"
+            Color: =RGBA(255, 255, 255, 1)
+            Height: =72
+            Icon: =Icon.ArrowLeft
+            OnSelect: |-
+              =If(IsBlank(locRequest),
+                  Navigate(scrRequests, ScreenTransition.None),
+                  Navigate(scrRequestDetail, ScreenTransition.None, {locRequest: locRequest}))
+            PaddingBottom: =22
+            PaddingLeft: =22
+            PaddingRight: =22
+            PaddingTop: =22
+            Tooltip: ="Back"
+            Width: =72
+            X: =8
+            Y: =0
+      - lblEditTitle:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =72
+            Size: =22
+            Text: =If(IsBlank(locRequest), "New purchase request", "Edit purchase request " & locRequest.'No.')
+            Width: =900
+            X: =84
+            Y: =0
+      - recEditForm:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =gblColorBorder
+            BorderThickness: =1
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =240
+            Width: =Parent.Width - 64
+            X: =32
+            Y: =88
+      - lblEditDescriptionCaption:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorMuted
+            Font: =Font.'Segoe UI'
+            Height: =26
+            Size: =12
+            Text: ="Description *"
+            Width: =620
+            X: =52
+            Y: =100
+      - txtEditDescription:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            BorderColor: =gblColorBorder
+            Default: =If(IsBlank(locRequest), "", locRequest.Description)
+            Font: =Font.'Segoe UI'
+            Height: =40
+            HintText: ="What do you need? (e.g. Laptops for the new sales team)"
+            HoverBorderColor: =gblColorPrimary
+            MaxLength: =100
+            Size: =13
+            Width: =620
+            X: =52
+            Y: =126
+      - lblEditJustificationCaption:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorMuted
+            Font: =Font.'Segoe UI'
+            Height: =26
+            Size: =12
+            Text: ="Justification *"
+            Width: =620
+            X: =52
+            Y: =176
+      - txtEditJustification:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            BorderColor: =gblColorBorder
+            Default: =If(IsBlank(locRequest), "", locRequest.Justification)
+            Font: =Font.'Segoe UI'
+            Height: =104
+            HintText: ="Why is it needed?"
+            HoverBorderColor: =gblColorPrimary
+            MaxLength: =250
+            Mode: =TextMode.MultiLine
+            Size: =13
+            Width: =620
+            X: =52
+            Y: =202
+      - lblEditDepartmentCaption:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorMuted
+            Font: =Font.'Segoe UI'
+            Height: =26
+            Size: =12
+            Text: ="Department"
+            Width: =300
+            X: =712
+            Y: =100
+      - lblEditDepartment:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorInk
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =40
+            Size: =14
+            Text: |-
+              =Coalesce(locRequest.'Department Code', gblDepartment) & "   (from your user setup)"
+            Width: =560
+            X: =712
+            Y: =126
+      - lblEditNeededByCaption:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorMuted
+            Font: =Font.'Segoe UI'
+            Height: =26
+            Size: =12
+            Text: ="Needed by"
+            Width: =300
+            X: =712
+            Y: =176
+      - dpEditNeededBy:
+          Control: Classic/DatePicker@2.6.0
+          Properties:
+            BorderColor: =gblColorBorder
+            DefaultDate: |-
+              =If(IsBlank(locRequest) || IsBlank(locRequest.'Needed-by Date') || Year(locRequest.'Needed-by Date') < 1900, Blank(), locRequest.'Needed-by Date')
+            Font: =Font.'Segoe UI'
+            Height: =40
+            IconBackground: =gblColorPrimary
+            IconFill: =RGBA(255, 255, 255, 1)
+            InputTextPlaceholder: ="Optional"
+            Size: =13
+            Width: =300
+            X: =712
+            Y: =202
+      - btnEditSave:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =gblColorPrimary
+            Color: =RGBA(255, 255, 255, 1)
+            Fill: =gblColorPrimary
+            Font: =Font.'Segoe UI'
+            Height: =48
+            HoverFill: =ColorFade(gblColorPrimary, -20%)
+            OnSelect: |-
+              =If(IsBlank(Trim(txtEditDescription.Text)) || IsBlank(Trim(txtEditJustification.Text)),
+                  Notify("Enter a description and a justification.", NotificationType.Warning),
+                  If(IsBlank(locRequest),
+                      UpdateContext({locSaved: Patch('purchaseRequests (erpigl5/purchaseRequest/v1.0)', Defaults('purchaseRequests (erpigl5/purchaseRequest/v1.0)'),
+                          {Description: Trim(txtEditDescription.Text), Justification: Trim(txtEditJustification.Text),
+                           'Department Code': gblDepartment, 'Needed-by Date': dpEditNeededBy.SelectedDate})}),
+                      UpdateContext({locSaved: Patch('purchaseRequests (erpigl5/purchaseRequest/v1.0)',
+                          LookUp('purchaseRequests (erpigl5/purchaseRequest/v1.0)', 'No.' = locRequest.'No.'),
+                          {Description: Trim(txtEditDescription.Text), Justification: Trim(txtEditJustification.Text),
+                           'Needed-by Date': dpEditNeededBy.SelectedDate})}));
+                  If(IsEmpty(Errors('purchaseRequests (erpigl5/purchaseRequest/v1.0)')),
+                      UpdateContext({locRequest: locSaved});
+                      ClearCollect(colEditLines, Filter('purchaseRequestLines (erpigl5/purchaseRequest/v1.0)', 'Document No.' = locSaved.'No.'));
+                      Notify("Purchase request " & locSaved.'No.' & " saved.", NotificationType.Success),
+                      Notify(First(Errors('purchaseRequests (erpigl5/purchaseRequest/v1.0)')).Message, NotificationType.Error)))
+            RadiusBottomLeft: =6
+            RadiusBottomRight: =6
+            RadiusTopLeft: =6
+            RadiusTopRight: =6
+            Size: =14
+            Text: =If(IsBlank(locRequest), "Create request", "Save")
+            Width: =180
+            X: =712
+            Y: =262
+      - btnEditDone:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =gblColorPrimary
+            Color: =gblColorPrimary
+            Fill: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            Height: =48
+            HoverFill: =gblColorPrimaryLight
+            OnSelect: |-
+              =Navigate(scrRequestDetail, ScreenTransition.None, {locRequest: locRequest})
+            RadiusBottomLeft: =6
+            RadiusBottomRight: =6
+            RadiusTopLeft: =6
+            RadiusTopRight: =6
+            Size: =14
+            Text: ="Done"
+            Visible: =!IsBlank(locRequest)
+            Width: =180
+            X: =912
+            Y: =262
+      - lblEditLinesHint:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorMuted
+            Font: =Font.'Segoe UI'
+            Height: =40
+            Size: =13
+            Text: ="Create the request first, then add its lines."
+            Visible: =IsBlank(locRequest)
+            Width: =700
+            X: =32
+            Y: =348
+      - conEditLines:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            BorderColor: =gblColorBorder
+            BorderThickness: =1
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =Parent.Height - Self.Y - 24
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =0
+            Visible: =!IsBlank(locRequest)
+            Width: =Parent.Width - 64
+            X: =32
+            Y: =344
+          Children:
+            - conEditLinesTitleRow:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  FillPortions: =0
+                  Height: =52
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =12
+                  LayoutMinHeight: =52
+                  PaddingLeft: =12
+                  PaddingRight: =12
+                Children:
+                  - lblEditLinesTitle:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =gblColorInk
+                        FillPortions: =1
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =40
+                        Size: =15
+                        Text: |-
+                          ="Lines (" & CountRows(colEditLines) & ")   ·   total " & Text(Coalesce(Sum(colEditLines, 'Line Amount'), 0), "#,##0.00") & " €"
+                  - btnEditAddLine:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =gblColorPrimary
+                        Color: =RGBA(255, 255, 255, 1)
+                        Fill: =gblColorPrimary
+                        FillPortions: =0
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        HoverFill: =ColorFade(gblColorPrimary, -20%)
+                        LayoutMinWidth: =160
+                        OnSelect: |-
+                          =Navigate(scrLineEdit, ScreenTransition.None, {locRequest: locRequest, locLine: Blank()})
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        Size: =13
+                        Text: ="+ Add line"
+                        Width: =160
+            - conEditLinesColumns:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  Fill: =gblColorPrimaryLight
+                  FillPortions: =0
+                  Height: =32
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =0
+                  LayoutMinHeight: =32
+                  PaddingLeft: =12
+                Children:
+                  - lblEditColItem:
+                      Control: Label@2.5.1
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Color: =gblColorPrimary
+                        FillPortions: =0
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        LayoutMinWidth: =100
+                        Size: =11
+                        Text: ="Item"
+                        Width: =100
+                  - lblEditColDescription:
+                      Control: Label@2.5.1
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Color: =gblColorPrimary
+                        FillPortions: =0
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        LayoutMinWidth: =500
+                        Size: =11
+                        Text: ="Description"
+                        Width: =500
+                  - lblEditColQuantity:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Color: =gblColorPrimary
+                        FillPortions: =0
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        LayoutMinWidth: =150
+                        Size: =11
+                        Text: ="Quantity"
+                        Width: =150
+                  - lblEditColCost:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Color: =gblColorPrimary
+                        FillPortions: =0
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        LayoutMinWidth: =180
+                        Size: =11
+                        Text: ="Est. unit cost"
+                        Width: =180
+                  - lblEditColAmount:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Color: =gblColorPrimary
+                        FillPortions: =0
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        LayoutMinWidth: =180
+                        Size: =11
+                        Text: ="Line amount"
+                        Width: =180
+            - lblEditLinesEmpty:
+                Control: Label@2.5.1
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  Color: =gblColorMuted
+                  FillPortions: =0
+                  Font: =Font.'Segoe UI'
+                  Height: =40
+                  LayoutMinHeight: =40
+                  PaddingLeft: =12
+                  Size: =12
+                  Text: ="No lines yet. Use + Add line."
+                  Visible: =IsEmpty(colEditLines)
+            - galEditLines:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  BorderThickness: =0
+                  FillPortions: =1
+                  Items: =Sort(colEditLines, 'Line No.', SortOrder.Ascending)
+                  LayoutMinHeight: =80
+                  OnSelect: |-
+                    =Navigate(scrLineEdit, ScreenTransition.None, {locRequest: locRequest, locLine: ThisItem})
+                  TemplatePadding: =0
+                  TemplateSize: =48
+                Children:
+                  - lblEditLineItem:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =gblColorInk
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =Parent.TemplateHeight
+                        OnSelect: =Select(Parent)
+                        Size: =12
+                        Text: =ThisItem.'Item No.'
+                        Width: =100
+                        X: =12
+                        Y: =0
+                  - lblEditLineDescription:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =gblColorInk
+                        Font: =Font.'Segoe UI'
+                        Height: =Parent.TemplateHeight
+                        OnSelect: =Select(Parent)
+                        Size: =12
+                        Text: =ThisItem.Description
+                        Width: =500
+                        X: =112
+                        Y: =0
+                  - lblEditLineQuantity:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        Color: =gblColorInk
+                        Font: =Font.'Segoe UI'
+                        Height: =Parent.TemplateHeight
+                        OnSelect: =Select(Parent)
+                        Size: =12
+                        Text: =ThisItem.Quantity & " " & ThisItem.'Unit of Measure Code'
+                        Width: =150
+                        X: =lblEditColQuantity.X
+                        Y: =0
+                  - lblEditLineCost:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        Color: =gblColorInk
+                        Font: =Font.'Segoe UI'
+                        Height: =Parent.TemplateHeight
+                        OnSelect: =Select(Parent)
+                        Size: =12
+                        Text: =Text(ThisItem.'Est. Unit Cost', "#,##0.00")
+                        Width: =180
+                        X: =lblEditColCost.X
+                        Y: =0
+                  - lblEditLineAmount:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        Color: =gblColorInk
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =Parent.TemplateHeight
+                        OnSelect: =Select(Parent)
+                        Size: =12
+                        Text: =Text(ThisItem.'Line Amount', "#,##0.00")
+                        Width: =180
+                        X: =lblEditColAmount.X
+                        Y: =0
+                  - icoEditLineOpen:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        AccessibleLabel: ="Edit line"
+                        Color: =gblColorMuted
+                        Height: =Parent.TemplateHeight
+                        Icon: =Icon.Edit
+                        OnSelect: =Select(Parent)
+                        PaddingBottom: =14
+                        PaddingLeft: =14
+                        PaddingRight: =14
+                        PaddingTop: =14
+                        Width: =48
+                        X: =Parent.TemplateWidth - Self.Width - 8
+                        Y: =0
+                  - recEditLineSeparator:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =gblColorBorder
+                        Height: =1
+                        OnSelect: =Select(Parent)
+                        Width: =Parent.TemplateWidth
+                        X: =0
+                        Y: =Parent.TemplateHeight - 1

@@ -202,16 +202,19 @@ codeunit 50100 "PR Management"
     end;
 
     /// <summary>
-    /// Visibility of purchase requests for the signed-in user (BR-08). Returns false when the user sees everything
-    /// (finance director, buyer, admin). Otherwise exactly one of the two filters is set:
-    /// RequesterEmailFilter for requesters (and users not set up), DepartmentFilter for managers.
+    /// Visibility of purchase requests for the signed-in user (BR-08). Returns false when the user sees everything (admin).
+    /// Requesters (and users not set up) see their own requests, drafts included (RequesterEmailFilter).
+    /// Others never see drafts (HideDrafts): managers the requests of their department (DepartmentFilter),
+    /// the finance director and the buyer all requests. Only requesters and the admin can create requests,
+    /// so no other role has drafts of its own.
     /// </summary>
-    procedure GetVisibilityFilter(var RequesterEmailFilter: Text[80]; var DepartmentFilter: Code[20]): Boolean
+    procedure GetVisibilityFilter(var RequesterEmailFilter: Text[80]; var DepartmentFilter: Code[20]; var HideDrafts: Boolean): Boolean
     var
         PRUserSetup: Record "PR User Setup";
     begin
         RequesterEmailFilter := '';
         DepartmentFilter := '';
+        HideDrafts := false;
         if not GetCurrentUserSetup(PRUserSetup) then begin
             RequesterEmailFilter := GetCurrentUserEmail();
             if RequesterEmailFilter = '' then
@@ -229,10 +232,15 @@ codeunit 50100 "PR Management"
                     DepartmentFilter := PRUserSetup."Department Code";
                     if DepartmentFilter = '' then
                         DepartmentFilter := NoAccessTok;
+                    HideDrafts := true;
                     exit(true);
                 end;
+            PRUserSetup.Role::Admin:
+                exit(false);
         end;
-        exit(false);
+        // Finance director, buyer: all requests except drafts.
+        HideDrafts := true;
+        exit(true);
     end;
 
     /// <summary>Applies BR-08 to a list of requests (filter group 2, so users cannot remove it).</summary>
@@ -240,14 +248,17 @@ codeunit 50100 "PR Management"
     var
         RequesterEmailFilter: Text[80];
         DepartmentFilter: Code[20];
+        HideDrafts: Boolean;
     begin
-        if not GetVisibilityFilter(RequesterEmailFilter, DepartmentFilter) then
+        if not GetVisibilityFilter(RequesterEmailFilter, DepartmentFilter, HideDrafts) then
             exit;
         PurchaseRequest.FilterGroup(2);
         if RequesterEmailFilter <> '' then
             PurchaseRequest.SetRange("Requester Email", RequesterEmailFilter);
         if DepartmentFilter <> '' then
             PurchaseRequest.SetRange("Department Code", DepartmentFilter);
+        if HideDrafts then
+            PurchaseRequest.SetFilter(Status, '<>%1', PurchaseRequest.Status::Draft);
         PurchaseRequest.FilterGroup(0);
     end;
 

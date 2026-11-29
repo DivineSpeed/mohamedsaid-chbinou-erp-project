@@ -1,0 +1,293 @@
+Screens:
+  scrRequests:
+    Properties:
+      Fill: =gblColorBg
+      LoadingSpinnerColor: =gblColorPrimary
+      OnVisible: =ClearCollect(colRequests, 'purchaseRequests (erpigl5/purchaseRequest/v1.0)')
+    Children:
+      - recReqHeader:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =gblColorPrimary
+            Height: =72
+            Width: =Parent.Width
+            X: =0
+            Y: =0
+      - icoReqBack:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            AccessibleLabel: ="Back to home"
+            Color: =RGBA(255, 255, 255, 1)
+            Height: =72
+            Icon: =Icon.ArrowLeft
+            OnSelect: =Navigate(scrHome, ScreenTransition.None)
+            PaddingBottom: =22
+            PaddingLeft: =22
+            PaddingRight: =22
+            PaddingTop: =22
+            Tooltip: ="Back to home"
+            Width: =72
+            X: =8
+            Y: =0
+      - lblReqTitle:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =72
+            Size: =22
+            Text: |-
+              =If(gblRole = "Requester", "My purchase requests", If(gblRole = "Manager", "Purchase requests of " & gblDepartment, "All purchase requests"))
+            Width: =700
+            X: =84
+            Y: =0
+      - btnReqNew:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(255, 255, 255, 1)
+            BorderThickness: =1
+            Color: =gblColorPrimary
+            Fill: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HoverFill: =gblColorPrimaryLight
+            OnSelect: |-
+              =Navigate(scrRequestEdit, ScreenTransition.None, {locMode: "New", locRequest: Blank()})
+            RadiusBottomLeft: =6
+            RadiusBottomRight: =6
+            RadiusTopLeft: =6
+            RadiusTopRight: =6
+            Size: =14
+            Text: ="+ New request"
+            Visible: =gblRole in ["Requester", "Admin"]
+            Width: =180
+            X: =Parent.Width - Self.Width - 32
+            Y: =14
+      - txtReqSearch:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            BorderColor: =gblColorBorder
+            Default: =""
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HintText: ="Search by number or description"
+            HoverBorderColor: =gblColorPrimary
+            Size: =13
+            Width: =520
+            X: =32
+            Y: =96
+      - ddReqStatus:
+          Control: Classic/DropDown@2.3.1
+          Properties:
+            BorderColor: =gblColorBorder
+            ChevronBackground: =gblColorPrimary
+            ChevronFill: =RGBA(255, 255, 255, 1)
+            Default: ="All"
+            Font: =Font.'Segoe UI'
+            Height: =44
+            Items: =["All", "Draft", "Submitted", "Pending Finance", "Approved", "Rejected", "Ordered", "Closed"]
+            SelectionFill: =gblColorPrimary
+            Size: =13
+            Width: =260
+            X: =572
+            Y: =96
+      - lblReqCount:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Right
+            Color: =gblColorMuted
+            Font: =Font.'Segoe UI'
+            Height: =44
+            Size: =13
+            Text: =CountRows(galReqList.AllItems) & If(CountRows(galReqList.AllItems) = 1, " request", " requests")
+            Width: =300
+            X: =Parent.Width - Self.Width - 32
+            Y: =96
+      - recReqColumns:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =gblColorPrimaryLight
+            Height: =36
+            Width: =Parent.Width - 64
+            X: =32
+            Y: =160
+      - lblReqColNo:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorPrimary
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =36
+            Size: =12
+            Text: ="No."
+            Width: =130
+            X: =48
+            Y: =160
+      - lblReqColDescription:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorPrimary
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =36
+            Size: =12
+            Text: ="Description"
+            Width: =420
+            X: =180
+            Y: =160
+      - lblReqColRequester:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorPrimary
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =36
+            Size: =12
+            Text: ="Requester · Department"
+            Width: =260
+            X: =610
+            Y: =160
+      - lblReqColStatus:
+          Control: Label@2.5.1
+          Properties:
+            Color: =gblColorPrimary
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =36
+            Size: =12
+            Text: ="Status"
+            Width: =170
+            X: =880
+            Y: =160
+      - lblReqColAmount:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Right
+            Color: =gblColorPrimary
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =36
+            Size: =12
+            Text: ="Total"
+            Width: =170
+            X: =1060
+            Y: =160
+      - galReqList:
+          Control: Gallery@2.15.0
+          Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+          Properties:
+            BorderColor: =gblColorBorder
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =Parent.Height - Self.Y - 24
+            Items: |-
+              =Sort(
+                  Filter(colRequests,
+                      (ddReqStatus.Selected.Value = "All" || Substitute(Text(Status), "_x0020_", " ") = ddReqStatus.Selected.Value) &&
+                      (IsBlank(txtReqSearch.Text) || txtReqSearch.Text in 'No.' || txtReqSearch.Text in Description)),
+                  'No.', SortOrder.Descending)
+            OnSelect: |-
+              =Navigate(scrRequestDetail, ScreenTransition.None, {locRequest: ThisItem})
+            TemplatePadding: =0
+            TemplateSize: =64
+            Width: =recReqColumns.Width
+            X: =recReqColumns.X
+            Y: =recReqColumns.Y + recReqColumns.Height
+          Children:
+            - lblReqRowNo:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =gblColorInk
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =Parent.TemplateHeight
+                  OnSelect: =Select(Parent)
+                  Size: =13
+                  Text: =ThisItem.'No.'
+                  Width: =130
+                  X: =16
+                  Y: =0
+            - lblReqRowDescription:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =gblColorInk
+                  Font: =Font.'Segoe UI'
+                  Height: =Parent.TemplateHeight
+                  OnSelect: =Select(Parent)
+                  Size: =13
+                  Text: =ThisItem.Description
+                  Width: =420
+                  X: =148
+                  Y: =0
+            - lblReqRowRequester:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =gblColorMuted
+                  Font: =Font.'Segoe UI'
+                  Height: =Parent.TemplateHeight
+                  OnSelect: =Select(Parent)
+                  Size: =12
+                  Text: =Coalesce(ThisItem.'Requester Name', ThisItem.'Requester Email') & " · " & ThisItem.'Department Code'
+                  Width: =260
+                  X: =578
+                  Y: =0
+            - lblReqRowStatus:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  Color: |-
+                    =Switch(ThisItem.Status,
+                        "Draft", gblColorMuted,
+                        "Submitted", gblColorWarning,
+                        "Pending_x0020_Finance", gblColorWarning,
+                        "Approved", gblColorSuccess,
+                        "Rejected", gblColorDanger,
+                        "Ordered", gblColorPrimary,
+                        gblColorInk)
+                  Fill: =ColorFade(Self.Color, 88%)
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =30
+                  OnSelect: =Select(Parent)
+                  Size: =11
+                  Text: =Substitute(Text(ThisItem.Status), "_x0020_", " ")
+                  Width: =150
+                  X: =848
+                  Y: =(Parent.TemplateHeight - Self.Height) / 2
+            - lblReqRowAmount:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Right
+                  Color: =gblColorInk
+                  Font: =Font.'Segoe UI'
+                  Height: =Parent.TemplateHeight
+                  OnSelect: =Select(Parent)
+                  Size: =13
+                  Text: =Text(ThisItem.'Total Amount', "#,##0.00") & " €"
+                  Width: =170
+                  X: =1028
+                  Y: =0
+            - icoReqRowOpen:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  AccessibleLabel: ="Open request"
+                  Color: =gblColorMuted
+                  Height: =Parent.TemplateHeight
+                  Icon: =Icon.ChevronRight
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =20
+                  PaddingLeft: =20
+                  PaddingRight: =20
+                  PaddingTop: =20
+                  Width: =60
+                  X: =Parent.TemplateWidth - Self.Width
+                  Y: =0
+            - recReqRowSeparator:
+                Control: Rectangle@2.3.0
+                Properties:
+                  Fill: =gblColorBorder
+                  Height: =1
+                  OnSelect: =Select(Parent)
+                  Width: =Parent.TemplateWidth
+                  X: =0
+                  Y: =Parent.TemplateHeight - 1
