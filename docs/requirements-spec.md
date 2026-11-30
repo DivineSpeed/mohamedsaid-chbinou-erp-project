@@ -63,7 +63,7 @@ See [Figure 1: use cases](diagrams/01-use-cases.svg).
 | ID | Requirement | Actor |
 |---|---|---|
 | FR-08 | A submitted request is sent for approval to the manager of its department. | System |
-| FR-09 | Approve or reject a request with a comment, from the approval email, Teams or the Approvals app. | Manager, Finance Director |
+| FR-09 | Approve or reject a request with a comment, from the approval email or Teams. | Manager, Finance Director |
 | FR-10 | After a level-1 approval, a request whose total is above the threshold (5,000 €) is sent to the finance director; otherwise it is approved. | System |
 | FR-11 | Every decision is recorded: who, when, level, decision, comment. | System |
 | FR-12 | Approvers see the queue of requests waiting for them, read-only, in the app. | Manager, Finance Director |
@@ -80,9 +80,9 @@ See [Figure 1: use cases](diagrams/01-use-cases.svg).
 
 | ID | Requirement | Actor |
 |---|---|---|
-| FR-16 | Notify the requester by email when a request is rejected, approved, ordered or closed. | System |
+| FR-16 | Notify the requester by email when a request is approved, or rejected (with the approver's reason). | System |
 | FR-17 | Post a message in the Teams channel *Purchasing › Buyers* when a request is approved. | System |
-| FR-18 | Every working day at 08:00, email the current approver of each request waiting longer than the reminder delay (2 days), and send the administrator a summary. | Scheduler |
+| FR-18 | Every working day at 08:00, email the current approver of each request waiting longer than the reminder delay (2 days). | Scheduler |
 
 ### 4.5 Administration and reporting
 
