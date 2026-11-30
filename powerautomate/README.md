@@ -37,7 +37,7 @@ Input: `RequestId`.
 ## PR - Decision notification
 Trigger: Business Central *When a record is modified (V3)* on `purchaseRequests`. The trigger only gives the record's id, so the flow reads the request first.
 1. **Switch** on the status:
-   - **Approved:** email the requester that the request is approved and will be ordered.
+   - **Approved:** email the requester that the request is approved and will be ordered, then post a message in the Teams channel **Purchasing › Buyers** (request number, description, requester, department, amount) so the buyers know there is something to order.
    - **Rejected:** read the request's approval entries (`prApprovalEntries`) and email the requester the reason given by the approver (the latest entry), with a hint to revise and resubmit it in the app.
    - any other status: nothing.
 2. Approvers do not need this flow: they are notified by the approval email of **PR - Approval** and by the daily reminder.
@@ -50,7 +50,7 @@ Trigger: recurrence, Monday to Friday at 08:00 (Paris time).
 ## Tests (2026-11-29)
 - **PR - Run request action:** `reopen` on an approved request (forced failure: Business Central refuses, email and Error Log row with the run link); a requester revises her own rejected request from the app; a buyer creates purchase orders from the app (purchase order number returned to the app).
 - **PR - Approval:** submit of a request without lines (forced failure: reply with Business Central's message, email, Error Log row); 3,300 € request approved by the manager in the email (Approved, manager recorded as decider with his comment); 5,750 € request approved by the manager (Pending Finance), then by the finance director (Approved, two history entries); rejection without comment, revise, resubmit, approval.
-- **PR - Decision notification:** approval → "approved" email to the requester; rejection with a reason → "rejected" email with that reason; forced failure (invalid record id) → email and Error Log row.
+- **PR - Decision notification:** approval → "approved" email to the requester; rejection with a reason → "rejected" email with that reason; forced failure (invalid record id) → email and Error Log row. *2026-11-30:* PR-00025 (320 €, Production) approved by the department manager → "approved" email to the requester and a post in *Purchasing › Buyers*.
 - **PR - Daily reminder:** with *Reminder After (days)* set to 0 for the test, a waiting request produced a reminder to its approver; forced failure (invalid filter) → email and Error Log row.
 
 ## Import
