@@ -40,7 +40,7 @@ The goal is a **purchase request process** inside the ERP:
 | **Administrator** | IT / ERP administrator | Configure the system, users and roles |
 | **Scheduler** *(system)* | Daily timer | Remind approvers of overdue requests |
 
-Demo accounts (fictional): Emna Hammami and Amine Ferchichi (requesters, Sales and Production), Youssef Jaziri and Rania Khelifi (managers, Sales and Production), Salma Gharbi (finance director), Karim Mansouri (buyer), and the service account `svc.purchasing` that runs the flows.
+Demo accounts (fictional): Emna Hammami and Amine Ferchichi (requesters, Sales and Production), Youssef Jaziri and Ranim Jemaa (managers, Sales and Production), Salma Gharbi (finance director), Karim Mansouri (buyer), and the service account `svc.purchasing` that runs the flows.
 
 See [Figure 1: use cases](diagrams/01-use-cases.svg).
 
