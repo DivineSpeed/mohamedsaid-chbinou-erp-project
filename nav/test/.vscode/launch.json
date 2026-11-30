@@ -1,0 +1,17 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Cloud sandbox (DEV) - tests",
+      "request": "launch",
+      "type": "al",
+      "environmentType": "Sandbox",
+      "environmentName": "DEV",
+      "startupObjectId": 130451,
+      "startupObjectType": "Page",
+      "breakOnError": "None",
+      "launchBrowser": true,
+      "schemaUpdateMode": "ForceSync"
+    }
+  ]
+}
