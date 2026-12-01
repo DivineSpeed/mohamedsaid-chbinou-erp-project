@@ -76,9 +76,8 @@
     <text x="175" y="137">do / edit lines</text>
     <text x="405" y="137">entry / approval L1</text>
     <text x="635" y="137">entry / approval L2</text>
-    <text x="865" y="137">entry / notify buyers</text>
+    <text x="865" y="137">entry / mail, Teams</text>
     <text x="405" y="287">entry / mail requester</text>
     <text x="865" y="287">entry / PO created</text>
-    <text x="635" y="287">entry / mail requester</text>
   </g>
 </svg>
