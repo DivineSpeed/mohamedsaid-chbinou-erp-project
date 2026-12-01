@@ -1,26 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 610" width="1180" height="610" role="img" aria-label="Solution architecture: users sign in to a canvas app in the service account's Power Platform developer environment; the app and three flows reach Business Central's API pages through the Business Central connector; flows use Approvals, Outlook, Teams and a SharePoint error log; the AL extension is published from VS Code" font-family="'IBM Plex Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#1c2330">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 685" width="1180" height="685" role="img" aria-label="Solution architecture: users sign in to a canvas app in the service account's Power Platform developer environment; the app and four flows reach Business Central's API pages through the Business Central connector; flows use Approvals, Outlook, Teams and a SharePoint error log; the AL extension is published from VS Code" font-family="'IBM Plex Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#1c2330">
   <defs>
     <marker id="f5-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#39424f"/>
     </marker>
   </defs>
-  <rect width="1180" height="610" fill="#ffffff"/>
+  <rect width="1180" height="685" fill="#ffffff"/>
 
   <!-- Boundaries -->
   <g fill="none" stroke="#8a93a1" stroke-width="1.2" stroke-dasharray="6 4">
-    <rect x="220" y="50" width="380" height="360" rx="8"/>
-    <rect x="680" y="50" width="480" height="360" rx="8"/>
-    <rect x="220" y="450" width="740" height="140" rx="8"/>
+    <rect x="220" y="50" width="380" height="435" rx="8"/>
+    <rect x="680" y="50" width="480" height="435" rx="8"/>
+    <rect x="220" y="525" width="740" height="140" rx="8"/>
   </g>
   <g font-size="12" font-weight="600" fill="#5d6675">
     <text x="234" y="72">Power Platform · developer environment</text>
     <text x="694" y="72">Business Central online · sandbox DEV · CRONUS FR</text>
-    <text x="234" y="472">Microsoft 365 services</text>
+    <text x="234" y="547">Microsoft 365 services</text>
   </g>
   <text x="234" y="86" font-size="10.5" fill="#5d6675">owner: svc.purchasing (Developer Plan)</text>
 
   <!-- Users -->
-  <rect x="30" y="90" width="150" height="290" rx="6" fill="#f5f7fa" stroke="#39424f" stroke-width="1.2"/>
+  <rect x="30" y="90" width="150" height="365" rx="6" fill="#f5f7fa" stroke="#39424f" stroke-width="1.2"/>
   <text x="105" y="114" text-anchor="middle" font-weight="600">Users (browser)</text>
   <line x1="45" y1="124" x2="165" y2="124" stroke="#8a93a1" stroke-width="0.9"/>
   <g text-anchor="middle">
@@ -36,26 +36,29 @@
   <!-- Power Platform components -->
   <g fill="#ffffff" stroke="#39424f" stroke-width="1.3">
     <rect x="250" y="95" width="320" height="55" rx="6"/>
-    <rect x="250" y="180" width="320" height="50" rx="6"/>
-    <rect x="250" y="255" width="320" height="50" rx="6"/>
-    <rect x="250" y="330" width="320" height="50" rx="6"/>
+    <rect x="270" y="180" width="300" height="50" rx="6"/>
+    <rect x="270" y="255" width="300" height="50" rx="6"/>
+    <rect x="270" y="330" width="300" height="50" rx="6"/>
+    <rect x="270" y="405" width="300" height="50" rx="6"/>
   </g>
   <g font-weight="600">
     <text x="264" y="118">Canvas app · Power Apps</text>
-    <text x="264" y="201">Flow 1 · Approval</text>
-    <text x="264" y="276">Flow 2 · Notifications</text>
-    <text x="264" y="351">Flow 3 · Daily reminder</text>
+    <text x="284" y="201">PR - Run request action</text>
+    <text x="284" y="276">PR - Approval</text>
+    <text x="284" y="351">PR - Decision notification</text>
+    <text x="284" y="426">PR - Daily reminder</text>
   </g>
   <g font-size="10.5" fill="#5d6675">
     <text x="264" y="136">7 screens · Tablet · display by role</text>
-    <text x="264" y="218">Power Apps trigger · Do until over levels</text>
-    <text x="264" y="293">BC trigger · Switch on status</text>
-    <text x="264" y="368">Recurrence 08:00 · Apply to each</text>
+    <text x="284" y="218">Power Apps trigger · reopen, create PO</text>
+    <text x="284" y="293">Power Apps trigger · loop over approval levels</text>
+    <text x="284" y="368">BC trigger · Approved / Rejected</text>
+    <text x="284" y="443">Recurrence 08:00 · overdue requests</text>
   </g>
 
   <!-- Business Central connector rail -->
-  <rect x="622" y="95" width="34" height="285" rx="4" fill="#e3f1f2" stroke="#0e6b75" stroke-width="1.2"/>
-  <text transform="translate(644 237) rotate(-90)" text-anchor="middle" font-size="11" font-weight="600" fill="#0b4f57">Business Central connector (premium)</text>
+  <rect x="622" y="95" width="34" height="360" rx="4" fill="#e3f1f2" stroke="#0e6b75" stroke-width="1.2"/>
+  <text transform="translate(644 275) rotate(-90)" text-anchor="middle" font-size="11" font-weight="600" fill="#0b4f57">Business Central connector (premium)</text>
 
   <!-- Business Central components -->
   <rect x="710" y="95" width="420" height="72" rx="6" fill="#e3f1f2" stroke="#0e6b75" stroke-width="1.4"/>
@@ -77,65 +80,69 @@
 
   <!-- Microsoft 365 services -->
   <g fill="#ffffff" stroke="#39424f" stroke-width="1.3">
-    <rect x="240" y="490" width="160" height="70" rx="6"/>
-    <rect x="420" y="490" width="160" height="70" rx="6"/>
-    <rect x="600" y="490" width="160" height="70" rx="6"/>
-    <rect x="780" y="490" width="160" height="70" rx="6"/>
+    <rect x="240" y="565" width="160" height="70" rx="6"/>
+    <rect x="420" y="565" width="160" height="70" rx="6"/>
+    <rect x="600" y="565" width="160" height="70" rx="6"/>
+    <rect x="780" y="565" width="160" height="70" rx="6"/>
   </g>
   <g font-weight="600" text-anchor="middle">
-    <text x="320" y="519">Approvals</text>
-    <text x="500" y="519">Outlook</text>
-    <text x="680" y="519">Teams</text>
-    <text x="860" y="519">SharePoint</text>
+    <text x="320" y="594">Approvals</text>
+    <text x="500" y="594">Outlook</text>
+    <text x="680" y="594">Teams</text>
+    <text x="860" y="594">SharePoint</text>
   </g>
   <g font-size="10.5" fill="#5d6675" text-anchor="middle">
-    <text x="320" y="537">actionable email · Teams</text>
-    <text x="500" y="537">notification emails</text>
-    <text x="680" y="537">Purchasing › Buyers</text>
-    <text x="860" y="537">Error Log list</text>
+    <text x="320" y="612">actionable email · Teams</text>
+    <text x="500" y="612">notification emails</text>
+    <text x="680" y="612">Purchasing › Buyers</text>
+    <text x="860" y="612">Error Log list</text>
   </g>
 
   <!-- Developer workstation -->
-  <rect x="990" y="470" width="170" height="90" rx="6" fill="#f5f7fa" stroke="#39424f" stroke-width="1.2"/>
-  <text x="1075" y="497" text-anchor="middle" font-weight="600">Developer workstation</text>
-  <text x="1075" y="515" text-anchor="middle" font-size="10.5" fill="#5d6675">VS Code + AL Language</text>
-  <text x="1075" y="531" text-anchor="middle" font-size="10.5" fill="#5d6675">Git → GitHub repository</text>
+  <rect x="990" y="545" width="170" height="90" rx="6" fill="#f5f7fa" stroke="#39424f" stroke-width="1.2"/>
+  <text x="1075" y="572" text-anchor="middle" font-weight="600">Developer workstation</text>
+  <text x="1075" y="590" text-anchor="middle" font-size="10.5" fill="#5d6675">VS Code + AL Language</text>
+  <text x="1075" y="606" text-anchor="middle" font-size="10.5" fill="#5d6675">Git → GitHub repository</text>
 
   <!-- Arrows -->
   <g stroke="#39424f" stroke-width="1.4" fill="none">
     <line x1="180" y1="122" x2="250" y2="122" marker-end="url(#f5-arrow)"/>
-    <line x1="410" y1="150" x2="410" y2="180" marker-end="url(#f5-arrow)"/>
+    <line x1="420" y1="150" x2="420" y2="180" marker-end="url(#f5-arrow)"/>
+    <polyline points="258,150 258,280 270,280" marker-end="url(#f5-arrow)"/>
     <line x1="570" y1="122" x2="622" y2="122" marker-end="url(#f5-arrow)" marker-start="url(#f5-arrow)"/>
     <line x1="570" y1="205" x2="622" y2="205" marker-end="url(#f5-arrow)"/>
-    <line x1="622" y1="280" x2="570" y2="280" marker-end="url(#f5-arrow)"/>
-    <line x1="570" y1="355" x2="622" y2="355" marker-end="url(#f5-arrow)"/>
+    <line x1="570" y1="280" x2="622" y2="280" marker-end="url(#f5-arrow)"/>
+    <line x1="622" y1="355" x2="570" y2="355" marker-end="url(#f5-arrow)"/>
+    <line x1="570" y1="430" x2="622" y2="430" marker-end="url(#f5-arrow)"/>
     <line x1="656" y1="131" x2="710" y2="131" marker-end="url(#f5-arrow)" marker-start="url(#f5-arrow)"/>
     <line x1="920" y1="167" x2="920" y2="197" marker-end="url(#f5-arrow)"/>
     <line x1="860" y1="269" x2="860" y2="300" marker-end="url(#f5-arrow)"/>
     <line x1="980" y1="300" x2="980" y2="269" marker-end="url(#f5-arrow)"/>
-    <polyline points="250,212 232,212 232,432 300,432 300,490" marker-end="url(#f5-arrow)"/>
-    <polyline points="105,380 105,525 240,525" marker-end="url(#f5-arrow)"/>
-    <polyline points="410,380 410,442 500,442 500,490" marker-end="url(#f5-arrow)"/>
-    <polyline points="500,442 680,442 680,490" marker-end="url(#f5-arrow)"/>
-    <line x1="1075" y1="470" x2="1075" y2="410" marker-end="url(#f5-arrow)"/>
+    <polyline points="270,290 232,290 232,507 300,507 300,565" marker-end="url(#f5-arrow)"/>
+    <polyline points="105,455 105,600 240,600" marker-end="url(#f5-arrow)"/>
+    <polyline points="420,455 420,517 500,517 500,565" marker-end="url(#f5-arrow)"/>
+    <polyline points="500,517 680,517 680,565" marker-end="url(#f5-arrow)"/>
+    <line x1="1075" y1="545" x2="1075" y2="485" marker-end="url(#f5-arrow)"/>
   </g>
-  <polyline points="540,380 540,420 860,420 860,490" fill="none" stroke="#39424f" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#f5-arrow)"/>
+  <polyline points="540,455 540,495 860,495 860,565" fill="none" stroke="#39424f" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#f5-arrow)"/>
 
   <!-- Arrow labels -->
   <g font-size="10.5" fill="#5d6675">
     <text x="215" y="114" text-anchor="middle">sign in</text>
-    <text x="418" y="170">Submit</text>
+    <text x="428" y="170">Revise · Create PO</text>
+    <text transform="translate(252 232) rotate(-90)" text-anchor="middle">Submit</text>
     <text x="596" y="114" text-anchor="middle">CRUD</text>
     <text x="596" y="197" text-anchor="middle">actions</text>
-    <text x="596" y="272" text-anchor="middle">webhook</text>
-    <text x="596" y="347" text-anchor="middle">list due</text>
+    <text x="596" y="272" text-anchor="middle">actions</text>
+    <text x="596" y="347" text-anchor="middle">webhook</text>
+    <text x="596" y="422" text-anchor="middle">list due</text>
     <text x="928" y="186">calls</text>
     <text x="852" y="289" text-anchor="end">creates PO</text>
     <text x="988" y="289">receipt posted (event)</text>
-    <text x="240" y="426">start &amp; wait for approval</text>
-    <text x="112" y="452">approvers decide</text>
-    <text x="510" y="436">emails · Teams posts</text>
-    <text x="700" y="435">Catch: error row</text>
-    <text x="1083" y="445">publish .app</text>
+    <text x="240" y="501">start &amp; wait for approval</text>
+    <text x="112" y="527">approvers decide</text>
+    <text x="510" y="511">emails · Teams posts</text>
+    <text x="700" y="510">Catch: error row</text>
+    <text x="1083" y="520">publish .app</text>
   </g>
 </svg>
