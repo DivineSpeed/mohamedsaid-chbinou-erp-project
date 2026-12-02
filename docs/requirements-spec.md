@@ -5,9 +5,7 @@
 | **Project** | ERP module |
 | **Solution** | Dynamics 365 Business Central (AL extension) + Power Apps + Power Automate |
 | **Company (fictional)** | CRONUS FR (Business Central demo company) |
-| **Version** | 1.0 (Phase 1, analysis) |
-
-All names, companies and figures in this document are fictional.
+| **Version** | 1.1 |
 
 ---
 
@@ -21,7 +19,7 @@ The goal is a **purchase request process** inside the ERP:
 2. the request goes through a **validation circuit**: the department manager, then the finance director when the amount is above a threshold;
 3. the buyer turns the approved request into a standard Business Central **purchase order**;
 4. the request is closed automatically when the goods are received;
-5. every step is notified, traced and visible to the right people only.
+5. every decision is notified, every step is traced, and each request is visible to the right people only.
 
 ## 2. Scope
 
@@ -42,7 +40,11 @@ The goal is a **purchase request process** inside the ERP:
 
 Demo accounts (fictional): Emna Hammami and Amine Ferchichi (requesters, Sales and Production), Youssef Jaziri and Ranim Jemaa (managers, Sales and Production), Salma Gharbi (finance director), Karim Mansouri (buyer), and the service account `svc.purchasing` that runs the flows.
 
-See [Figure 1: use cases](diagrams/01-use-cases.svg).
+<p align="center">
+  <img src="diagrams/01-use-cases.svg" alt="Use cases" width="100%">
+  <br>
+  <em>Figure 1. Use cases</em>
+</p>
 
 ## 4. Functional requirements
 
@@ -50,8 +52,8 @@ See [Figure 1: use cases](diagrams/01-use-cases.svg).
 
 | ID | Requirement | Actor |
 |---|---|---|
-| FR-01 | Create a purchase request with a description, justification, department and needed-by date. The request number comes from the number series `PR` (PR-00001…). | Requester |
-| FR-02 | Add, edit and delete request lines: item, quantity, unit of measure and estimated unit cost (defaulted from the item card). | Requester |
+| FR-01 | Create a purchase request with a description, justification, department and an optional needed-by date. The request number comes from the number series `PR` (PR-00001…). | Requester |
+| FR-02 | Add, edit and delete request lines: item, quantity and estimated unit cost (defaulted from the item card); the description and unit of measure come from the item. | Requester |
 | FR-03 | See the request total, computed from the lines. | All |
 | FR-04 | Edit or delete a request only while it is in **Draft**, and only one's own. | Requester |
 | FR-05 | Submit a request for approval. | Requester |
@@ -66,7 +68,7 @@ See [Figure 1: use cases](diagrams/01-use-cases.svg).
 | FR-09 | Approve or reject a request with a comment, from the approval email or Teams. | Manager, Finance Director |
 | FR-10 | After a level-1 approval, a request whose total is above the threshold (5,000 €) is sent to the finance director; otherwise it is approved. | System |
 | FR-11 | Every decision is recorded: who, when, level, decision, comment. | System |
-| FR-12 | Approvers see the queue of requests waiting for them, read-only, in the app. | Manager, Finance Director |
+| FR-12 | Approvers see the queue of requests waiting for them, read-only, in the app; overdue requests are marked. | Manager, Finance Director |
 
 ### 4.3 Purchasing
 
@@ -98,17 +100,29 @@ See [Figure 1: use cases](diagrams/01-use-cases.svg).
 | ID | Rule |
 |---|---|
 | BR-01 | A request can be submitted only if it has at least one line, every quantity is greater than 0, and the justification is filled in. |
-| BR-02 | Only a request in **Draft** can be modified or deleted, and only by its requester. |
+| BR-02 | Only a request in **Draft** can be modified or deleted, and only by its requester. Exception: the buyer may set the vendor of an **Approved** request before creating the purchase order. |
 | BR-03 | Level 1 is decided by the manager of the request's department. |
 | BR-04 | Level 2 is required when the request total is **strictly greater** than the finance threshold (setup value, 5,000 €). Business Central evaluates this rule, not the flow. |
-| BR-05 | A rejection at either level sets the status to **Rejected**; the requester may reopen the request (back to Draft). |
+| BR-05 | A rejection at either level requires a reason and sets the status to **Rejected**; the requester may reopen the request (back to Draft). |
 | BR-06 | Only an **Approved** request can be converted into a purchase order, and a vendor must be chosen. |
 | BR-07 | Posting the receipt of the linked purchase order sets the request to **Closed**. |
 | BR-08 | Visibility: a requester sees only their own requests; a manager sees the requests of their department; the finance director and buyer see all requests; the administrator sees all requests. A draft is visible only to its requester and the administrator: the others see a request once it has been submitted. |
 | BR-09 | A request is overdue when it has been waiting for a decision longer than the reminder delay (setup value, 2 days). |
 | BR-10 | Approval history entries are never modified or deleted. |
 
-The statuses and transitions are shown in [Figure 4: request states](diagrams/04-request-states.svg), and the full process in [Figure 2: approval process](diagrams/02-bpmn-approval-process.svg).
+The full process is shown in Figure 2, and the statuses and transitions of a request in Figure 3.
+
+<p align="center">
+  <img src="diagrams/02-bpmn-approval-process.svg" alt="Purchase request process" width="100%">
+  <br>
+  <em>Figure 2. Purchase request process</em>
+</p>
+
+<p align="center">
+  <img src="diagrams/04-request-states.svg" alt="Request states" width="100%">
+  <br>
+  <em>Figure 3. Request states</em>
+</p>
 
 ## 6. Non-functional requirements
 
@@ -122,4 +136,50 @@ The statuses and transitions are shown in [Figure 4: request states](diagrams/04
 | NFR-06 | Usability | The app uses a tablet layout, shows only what the user's role needs, and uses the same vocabulary as Business Central. |
 | NFR-07 | Maintainability | Custom objects are an AL extension versioned in Git; configuration is exported as configuration packages; app and flows are exported to the repository. |
 | NFR-08 | Data | Only fictional data is used. |
+
+## 7. Traceability
+
+Where each requirement is verified: the end-to-end scenarios of the [test scenarios](test-scenarios.md) (TS) and the [automated tests](../nav/test/README.md) of the business rules.
+
+### 7.1 Functional requirements
+
+| ID | Test scenarios | Automated tests |
+|---|---|---|
+| FR-01 Create a request | TS-02 | — |
+| FR-02 Request lines | TS-02 | — |
+| FR-03 Request total | TS-02 | — |
+| FR-04 Edit or delete own draft | TS-02, TS-03, TS-12 | `Requester_CanChangeOnlyOwnDraft`, `SubmittedRequest_CannotBeChangedOrDeleted` |
+| FR-05 Submit | TS-05 | `Submit_SendsRequestToDepartmentManager` |
+| FR-06 Follow status and history | TS-05, TS-06 | — |
+| FR-07 Revise a rejected request | TS-07 | `Rejected_IsRevisedResubmittedAndApproved` |
+| FR-08 Sent to the department manager | TS-05 | `Submit_SendsRequestToDepartmentManager` |
+| FR-09 Decide from the email or Teams | TS-05, TS-06, TS-07 | — |
+| FR-10 Finance director above the threshold | TS-05, TS-06 | `Approve_AtThreshold_IsApprovedByManagerAlone`, `Approve_AboveThreshold_NeedsFinanceDirector` |
+| FR-11 Decisions recorded | TS-06, TS-07 | `Approve_AboveThreshold_NeedsFinanceDirector`, `Rejected_IsRevisedResubmittedAndApproved` |
+| FR-12 Approval queue | TS-06, TS-11 | — |
+| FR-13 Approved requests for the buyer | TS-08 | — |
+| FR-14 Purchase order | TS-08 | `CreatePO_ByBuyer_CreatesLinkedPurchaseOrder` |
+| FR-15 Closed on receipt | TS-09 | `PostedReceipt_ClosesRequest` |
+| FR-16 Email to the requester | TS-05, TS-06, TS-07 | — |
+| FR-17 Teams post to the buyers | TS-05 | — |
+| FR-18 Daily reminder | TS-11 | `Reminder_IsDueAfterTheDelay`, `Reminder_IsNotDueBeforeTheDelayOrWhenDecided` |
+| FR-19 Setup | test dataset (setup) | set by every automated test (`Initialize`) |
+| FR-20 Users and roles | TS-01 | — |
+| FR-21 Request report | TS-13 | — |
+| FR-22 Report by department | TS-13 | — |
+
+### 7.2 Business rules
+
+| ID | Test scenarios | Automated tests |
+|---|---|---|
+| BR-01 Conditions to submit | TS-04 | `Submit_WithoutLines_IsRefused`, `Submit_WithZeroQuantity_IsRefused`, `Submit_WithoutJustification_IsRefused` |
+| BR-02 Only own drafts can change | TS-02, TS-03, TS-12 | `SubmittedRequest_CannotBeChangedOrDeleted`, `Requester_CanChangeOnlyOwnDraft` |
+| BR-03 Level 1 by the department manager | TS-05 | `Submit_SendsRequestToDepartmentManager`, `Decision_ByAnotherUser_IsRefused` |
+| BR-04 Level 2 strictly above the threshold | TS-05, TS-06 | `Approve_AtThreshold_IsApprovedByManagerAlone`, `Approve_AboveThreshold_NeedsFinanceDirector` |
+| BR-05 Rejection with a reason, reopen | TS-07 | `Reject_WithoutReason_IsRefused`, `Rejected_IsRevisedResubmittedAndApproved` |
+| BR-06 Purchase order from an approved request | TS-08 | `CreatePO_NeedsApprovedRequestVendorAndBuyer`, `CreatePO_ByBuyer_CreatesLinkedPurchaseOrder` |
+| BR-07 Receipt closes the request | TS-09 | `PostedReceipt_ClosesRequest` |
+| BR-08 Visibility | TS-10, TS-12 | `Visibility_Requester_SeesOnlyOwnRequests`, `Visibility_Manager_SeesOwnDepartmentWithoutDrafts`, `Visibility_FinanceBuyerAdmin` |
+| BR-09 Overdue requests | TS-11 | `Reminder_IsDueAfterTheDelay`, `Reminder_IsNotDueBeforeTheDelayOrWhenDecided` |
+| BR-10 History never changed | TS-07 | `Rejected_IsRevisedResubmittedAndApproved` (the rejection stays in the history) |
 

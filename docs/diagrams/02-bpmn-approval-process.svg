@@ -132,10 +132,10 @@
     <text x="1330" y="392">Select vendor,</text><text x="1330" y="407">create PO</text>
     <text x="1465" y="392">Post goods</text><text x="1465" y="407">receipt</text>
     <text x="415" y="485">Validate request</text><text x="415" y="499" font-size="10.5" fill="#5d6675">BC rules</text>
-    <text x="650" y="485">Start approval</text><text x="650" y="499" font-size="10.5" fill="#5d6675">Flow 1 · level 1</text>
-    <text x="810" y="547">Remind approver</text><text x="810" y="561" font-size="10.5" fill="#5d6675">Flow 3 · email</text>
-    <text x="1330" y="485">Set Approved</text><text x="1330" y="499" font-size="10.5" fill="#5d6675">notify buyers</text>
-    <text x="1465" y="485">Close request</text><text x="1465" y="499" font-size="10.5" fill="#5d6675">notify requester</text>
+    <text x="650" y="485">Start approval</text><text x="650" y="499" font-size="10.5" fill="#5d6675">PR - Approval</text>
+    <text x="810" y="547">Remind approver</text><text x="810" y="561" font-size="10.5" fill="#5d6675">PR - Daily reminder</text>
+    <text x="1330" y="485">Set Approved</text><text x="1330" y="499" font-size="10.5" fill="#5d6675">email + Teams post</text>
+    <text x="1465" y="485">Close request</text><text x="1465" y="499" font-size="10.5" fill="#5d6675">BC posting event</text>
   </g>
   <g font-size="10" fill="#0b4f57" font-family="'IBM Plex Mono', Consolas, monospace" text-anchor="middle">
     <text x="1288" y="436">status → Ordered</text>
