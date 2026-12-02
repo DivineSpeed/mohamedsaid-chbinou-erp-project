@@ -148,10 +148,10 @@ The same rule applies in Business Central and in the reports.
    - **Justification** (required): why you need it.
    - **Needed by** (optional).
    - The **department** is filled in from your user setup.
-3. Select **Save**. The request is created as **Draft**.
+3. Select **Create request**. The request is created as **Draft**.
 
 <p align="center">
-  <img src="images/request-edit.png" alt="New request form" width="80%">
+  <img src="images/request-new.png" alt="New request form" width="80%">
   <br>
   <em>Figure 11. New request form</em>
 </p>
