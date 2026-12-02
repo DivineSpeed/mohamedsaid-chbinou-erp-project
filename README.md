@@ -12,7 +12,7 @@
 ![Power Automate](https://img.shields.io/badge/Power_Automate-4_flows-0066FF?style=for-the-badge)
 ![Tests](https://img.shields.io/badge/tests-19_passing-2EA44F?style=for-the-badge)
 
-[Features](#-features) · [Architecture](#-architecture) · [Documentation](#-documentation) · [Installation](#-installation) · [Demo accounts](#-demo-accounts) · [Screenshots](#-screenshots)
+[Features](#features) · [Architecture](#architecture) · [Documentation](#documentation) · [Installation](#installation) · [Demo accounts](#demo-accounts) · [Screenshots](#screenshots)
 
 </div>
 
@@ -20,21 +20,21 @@
 
 An employee asks to buy something, their **department manager** approves it (and the **finance director** too above 5,000 €), a **buyer** turns the approved request into a Business Central **purchase order**, and posting the goods receipt **closes** the request. Every decision is recorded, notified and visible only to the right people.
 
-## ✨ Features
+## Features
 
 | | |
 |---|---|
-| 📝 **Purchase requests** | several item lines, a justification and an estimated total |
-| ✅ **Two-level approval** | department manager, then finance director above 5,000 €; approve or reject from Outlook or Teams, with a comment |
-| 🔁 **Revise and resubmit** | a rejected request goes back to its requester, who can change it and submit it again |
-| 🧾 **Purchase orders** | the buyer creates a standard Business Central purchase order; posting the receipt closes the request automatically |
-| 🔔 **Notifications** | approved / rejected email to the requester (with the reason), Teams post to the buyers, daily reminder of overdue approvals |
-| 🔐 **Role-based access** | requester, manager, finance director, buyer, administrator: each sees only what they may see, enforced in Business Central |
-| 🛟 **Error handling** | every flow reports failures to the administrator by email and in a SharePoint error log |
-| 📊 **Reports** | a printable request and a summary by department and status |
-| 🧪 **Tests** | 19 automated tests of the business rules and 14 documented end-to-end scenarios |
+| **Purchase requests** | several item lines, a justification and an estimated total |
+| **Two-level approval** | department manager, then finance director above 5,000 €; approve or reject from Outlook or Teams, with a comment |
+| **Revise and resubmit** | a rejected request goes back to its requester, who can change it and submit it again |
+| **Purchase orders** | the buyer creates a standard Business Central purchase order; posting the receipt closes the request automatically |
+| **Notifications** | approved / rejected email to the requester (with the reason), Teams post to the buyers, daily reminder of overdue approvals |
+| **Role-based access** | requester, manager, finance director, buyer, administrator: each sees only what they may see, enforced in Business Central |
+| **Error handling** | every flow reports failures to the administrator by email and in a SharePoint error log |
+| **Reports** | a printable request and a summary by department and status |
+| **Tests** | 19 automated tests of the business rules and 14 documented end-to-end scenarios |
 
-## 🏗 Architecture
+## Architecture
 
 <p align="center">
   <img src="docs/diagrams/05-architecture.svg" alt="Architecture" width="100%">
@@ -51,10 +51,12 @@ An employee asks to buy something, their **department manager** approves it (and
 
 More in the [technical documentation](docs/technical-doc.md).
 
-## 📚 Documentation
+## Documentation
 
 | Document | Content |
 |---|---|
+| [Project report](report/erp-report.pdf) | the full report (PDF): context and methodology, analysis, Business Central, Power Apps, Power Automate, security and tests |
+| [Presentation](presentation/erp-presentation.pdf) | the slide deck (PDF): context, analysis, architecture, Business Central, Power Apps, Power Automate, integration, security, tests, project management |
 | [Requirements specification](docs/requirements-spec.md) | context, actors, functional requirements, business rules, non-functional requirements |
 | [Technical documentation](docs/technical-doc.md) | architecture, Business Central objects and rules, APIs, app, flows, security, installation |
 | [User guide](docs/user-guide.md) | how to use the solution, role by role |
@@ -63,7 +65,7 @@ More in the [technical documentation](docs/technical-doc.md).
 | [Business Central extension](nav/app/README.md) · [Configuration package](nav/config/README.md) · [Automated tests](nav/test/README.md) · [Power Apps](powerapps/README.md) · [Power Automate](powerautomate/README.md) | component details, build and import steps |
 
 <details>
-<summary><b>📁 Repository structure</b></summary>
+<summary><b>Repository structure</b></summary>
 
 ```
 ├── docs/                  requirements, technical documentation, user guide, test scenarios, diagrams
@@ -79,7 +81,7 @@ More in the [technical documentation](docs/technical-doc.md).
 
 </details>
 
-## 🚀 Installation
+## Installation
 
 1. **Business Central:** publish `nav/app` from VS Code (AL Language extension), then import and apply the configuration package `nav/config/PR-CONFIG.rapidstart`.
 2. **Users:** create the users, assign their permission sets and their rows in Purchase Request User Setup.
@@ -90,7 +92,7 @@ More in the [technical documentation](docs/technical-doc.md).
 > [!TIP]
 > Full step-by-step instructions: [technical documentation, section 6](docs/technical-doc.md#6-installation-and-import).
 
-## 👥 Demo accounts
+## Demo accounts
 
 | Account | Role | Department |
 |---|---|---|
@@ -102,7 +104,7 @@ More in the [technical documentation](docs/technical-doc.md).
 | Karim Mansouri | Buyer | — |
 | `svc.purchasing` (Purchasing Notifications) | Service account used by the flows | — |
 
-## 📸 Screenshots
+## Screenshots
 
 <div align="center">
 
@@ -136,12 +138,12 @@ More screens in the [user guide](docs/user-guide.md).
 
 </div>
 
-## 🎬 Demo video
+## Demo video
 
-<!-- [▶ Watch the demo (5–8 min)](<link to the public Google Drive folder>)
+<!-- [Watch the demo (5–8 min)](<link to the public Google Drive folder>)
      Add the link once the video is uploaded. -->
 
-## 🗂 Project management
+## Project management
 
 - **GitHub Projects** board (Backlog / Todo / In progress / Review / Done), one issue per task and one milestone per phase.
 - **Git flow:** `main` ← `development` ← `feature/<issue>-<name>`, merge commits only, one pull request per issue (`Closes #n`).
@@ -161,12 +163,15 @@ More screens in the [user guide](docs/user-guide.md).
 | 6 Tests | automated tests, test dataset and scenarios |
 | 7 Deliverables | documentation, report, presentation, video |
 
-<!-- ![GitHub Projects board](docs/images/github-board.png)
-     Capture: the GitHub Projects board in table view: the issues with their status, milestone (phase) and linked pull requests. -->
+<p align="center">
+  <img src="docs/images/github-board.png" alt="GitHub Projects board" width="80%">
+  <br>
+  <em>GitHub Projects board</em>
+</p>
 
 </details>
 
-## 🌍 Environment notes
+## Environment notes
 
 - Built on **Business Central online**, the successor of Dynamics NAV.
 - The trial tenant uses the country **France** (Business Central is not available everywhere), so the demo company is **CRONUS FR**.
