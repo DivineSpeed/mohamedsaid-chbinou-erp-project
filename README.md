@@ -146,7 +146,7 @@ The whole process end to end: a request above 5,000 € through rejection, revis
 
 ## Project management
 
-- **GitHub Projects** board (Backlog / Todo / In progress / Review / Done), one issue per task and one milestone per phase.
+- **GitHub Projects** board (Backlog / Todo / In progress / Review / Done), one issue per task and one milestone per phase: **[open the board](https://github.com/users/DivineSpeed/projects/2)**.
 - **Git flow:** `main` ← `development` ← `feature/<issue>-<name>`, merge commits only, one pull request per issue (`Closes #n`).
 - **Releases:** one tag per phase, `phase-0` to `phase-7`.
 
