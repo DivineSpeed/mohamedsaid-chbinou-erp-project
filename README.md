@@ -140,8 +140,9 @@ More screens in the [user guide](docs/user-guide.md).
 
 ## Demo video
 
-<!-- [Watch the demo (5–8 min)](<link to the public Google Drive folder>)
-     Add the link once the video is uploaded. -->
+The whole process end to end: a request above 5,000 € through rejection, revision, manager and finance approval, purchase order and receipt, with the notifications and each role's view.
+
+▶ **[Watch the demo video](https://drive.google.com/drive/folders/1p1lo7VbosI5JEsT43t4YZSoLqwdTMfI3?usp=sharing)** (Google Drive)
 
 ## Project management
 
